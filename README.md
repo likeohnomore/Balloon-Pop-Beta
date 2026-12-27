@@ -1,0 +1,70 @@
+<p align="center">
+  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=en"><img src="docs/quiet-snow.png" width="100%" alt="Balloon Pop · Quiet Snow · Beta 1"></a>
+</p>
+
+<h3 align="center">
+  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=en">▶ Play in browser</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.1/Balloon-Pop-Beta-1.html">↓ Download offline</a> &nbsp;·&nbsp;
+  <a href="README.ru.md">По-русски</a>
+</h3>
+
+**How long can you leave a lightning balloon floating?** Tap it now and you might catch three balloons. Give it another second and you could light up the whole sky. In *Balloon Pop*, timing matters as much as aim.
+
+<p align="center">
+  <a href="docs/menu-en.png"><img src="docs/menu-en.png" width="24%" alt="Sunny Valley level map and the four game modes"></a>
+  <a href="docs/campaign-en.png"><img src="docs/campaign-en.png" width="24%" alt="A snowflake and a firework over the watermill in level 1.1"></a>
+  <a href="docs/winter-en.png"><img src="docs/winter-en.png" width="24%" alt="Gold stars over the snowy village in the first winter quest"></a>
+  <a href="docs/retro-en.png"><img src="docs/retro-en.png" width="24%" alt="The first wave of Endless in the amber Retro style"></a>
+</p>
+
+## Pick a pace
+
+| Mode | What to try |
+| :--- | :--- |
+| 🎈 **Campaign** | Travel from Sunny Valley to Night Festival across **25 levels in five worlds**. Chase a streak, hunt gold stars or keep a slowdown going. |
+| ♾️ **Endless** | Survive one more 30-second wave. Watch for a change in the wind and keep an eye on your lives. |
+| 🗓️ **Daily challenge** | Try today's rules, then come back tomorrow for a different challenge. Revisit an old favorite in the Archive. |
+| 🍃 **Zen** | Pick a landscape and a speed. Pop at your own pace, with no timer, score or bombs. |
+
+Switch between **Cartoon** and **Retro** in the main menu. Collect badges to unlock balloon finishes and pop effects in the **Workshop**.
+
+## Your first five stars
+
+1. **Watch the short example** before each level. The counter at the top follows that round's goal. Tap or click a balloon to pop it. In 1.1, earn 700 points to open 1.2 or aim for 7,200 for five stars.
+2. **Look for the right moment.** In a slowdown level, pop a snowflake to start a 3.5-second window. Only balloons popped during a slowdown advance this goal. Your total carries over to the next snowflake.
+3. **Keep a life and avoid errors.** A skull costs one life and counts as an error. On gold-only levels, tapping the wrong balloon also counts. A tap on empty sky breaks your streak without adding a star penalty.
+
+You can earn **all five stars in one run**. Most rounds finish as soon as you reach the full target. World finales require you to survive until time runs out. Earn **12 stars** in a world to open the next one. Five stars on a level unlock its bonus **◆ challenge**.
+
+## ❄️ Quiet Snow
+
+**15 December 2026 – 14 January 2027** · Open the gift in the main menu for **12 Wishing Tree quests**. Start by catching **12 gold stars** over the village. Later, light a garland with lightning and set off fireworks in the city. Finish the last quest to keep the winter theme available all year.
+
+## Play the beta
+
+- **Online** · [English](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=en) or [Русский](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ru). Use a mouse or a touchscreen. No account needed.
+- **Offline** · [Download the single HTML file](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.1/Balloon-Pop-Beta-1.html) (about 32 MiB) and open it in a desktop browser. Art, music and sound effects are included.
+- **Saves** · Progress stays in this browser on this device. The website and the downloaded file have separate saves. Clearing site data removes local progress.
+- **Boosts** · The campaign is playable without them. The shop simulates purchases and ads. No money changes hands and no real ads play.
+
+**How did your round go?** [Send feedback](https://github.com/likeohnomore/Balloon-Pop-Beta/issues/new) in English or Russian. Include the level, your device and browser, and what happened. A screenshot helps if a goal or a star felt unfair.
+
+<details>
+<summary><strong>Run from source and build the offline edition</strong></summary>
+
+Open `index.html` in a browser or serve the repository root with a static web server. To rebuild the offline edition, run this command from the root with Node.js installed.
+
+```sh
+node build.cjs
+```
+
+The build produces `dist/Balloon-Pop-Beta-1.html` and refreshes `local-audio.js` for direct file access. It uses only built-in Node.js modules.
+
+</details>
+
+<details>
+<summary><strong>Music and sound credits</strong></summary>
+
+See [recordings and orchestral samples](src/classics/LICENSE.md) for individual credits. The waltz uses [Salamander Grand Piano](https://tonejs.github.io/audio/salamander/) samples by Alexander Holm under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Pitch, dynamics and timing were arranged for Balloon Pop.
+
+</details>
