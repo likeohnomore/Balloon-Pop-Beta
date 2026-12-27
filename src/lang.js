@@ -24,7 +24,9 @@ BalloonPop.language = (() => {
       return (forms[index] ?? forms.at(-1)).replace('{n}',value);
     }
     const data=BalloonPop.locales[lang];
-    return {...data,lang,locale,name,plural,number:n=>numbers.format(n),decimal:n=>tenths.format(n),
+    const duration=value=>value+(['ja','ko'].includes(lang)?'':' ')+data.sec;
+    const reward=(type,name)=>data.ui.rewardPattern.replace('{type}',type).replace('{name}',name);
+    return {...data,lang,locale,name,plural,duration,reward,number:n=>numbers.format(n),decimal:n=>tenths.format(n),
       openAfter:n=>data.openAfter.replace('{n}',n)};
   }
   return Object.assign(language,{choices,supported});

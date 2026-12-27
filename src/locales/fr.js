@@ -11,11 +11,11 @@ BalloonPop.locales.fr = {
   "wave": "Vague",
   "run": "Sans fin",
   "escaped": "Ratés",
-  "near": "Pour égaler",
-  "equal": "Encore une touche !",
+  "near": "Pour égaler le record",
+  "equal": "Encore un coup !",
   "endRun": "Partie terminée",
   "music": "Musique",
-  "runIntro": "Touchez les ballons pour les éclater. Vous perdez une vie pour 5 ballons ordinaires échappés. Les bonus peuvent passer.",
+  "runIntro": "Touchez les ballons pour les faire éclater. Vous perdez une vie chaque fois que 5 ballons ordinaires s’échappent. Vous pouvez laisser passer les bonus.",
   "runHelp": "Le combo se poursuit d’une vague à l’autre. Le monde change toutes les trois vagues.",
   "runTip": "Toutes les cinq vagues, des règles spéciales s’appliquent pendant les 12 premières secondes.",
   "events": {
@@ -34,7 +34,8 @@ BalloonPop.locales.fr = {
     "glacier": "Plus de boucliers et de flocons.",
     "festival": "Plein de ballons et aucune bombe !"
   },
-  "comboBest": "Meilleure série",
+  "comboBest": "Meilleur combo",
+  "streakBest": "Meilleure série",
   "totalPops": "Éclatés",
   "firstRecord": "Premier record !",
   "world": "Monde",
@@ -62,7 +63,7 @@ BalloonPop.locales.fr = {
     ],
     "chain": [
       "Série",
-      "Réussissez {n} touches de suite"
+      "Réussissez {n} coups de suite"
     ],
     "survive": [
       "Points",
@@ -74,7 +75,7 @@ BalloonPop.locales.fr = {
     ],
     "ice": [
       "Flocons",
-      "Éclatez {n} ballons à flocon"
+      "Éclatez {n} ballons marqués d’un flocon"
     ],
     "bonus": [
       "★ ou ❄",
@@ -143,10 +144,10 @@ BalloonPop.locales.fr = {
     "heart": "+1 vie, jusqu’à 5",
     "vortex": "Regroupe les ballons",
     "rocket": "Les 3 cibles les plus proches",
-    "rainbow": "Même couleur que le ballon ordinaire le plus proche",
+    "rainbow": "Fait éclater tous les ballons ordinaires de la couleur du plus proche d’entre eux.",
     "ice": "ralentit pendant 3,5 s",
-    "frozen": "deux touches ou explosion proche",
-    "pulse": "Éclate les voisins sauf les bombes"
+    "frozen": "Touchez deux fois ou déclenchez une explosion à côté.",
+    "pulse": "Fait éclater les ballons autour, sauf les bombes."
   },
   "normal": "Ordinaire",
   "gold": "Doré",
@@ -221,10 +222,10 @@ BalloonPop.locales.fr = {
       "Légende"
     ],
     "clear": "Terminer {n}",
-    "precise": "Finir sans raté ni bombe",
+    "precise": "Finir un niveau sans rater sa cible ni toucher de bombe",
     "clean": "Finir sans toucher de bombe",
     "streak": "Ballons en combo",
-    "burst": "Ballons par touche",
+    "burst": "Ballons en un coup",
     "gold": "Dorés par manche",
     "lightning": "Éclair"
   },
@@ -266,12 +267,12 @@ BalloonPop.locales.fr = {
     },
     {
       "name": "Feu d’artifice",
-      "hint": "Touchez un feu d’artifice parmi les ballons. Il touche jusqu’à 3 voisins. Visez-en 21 au total.",
-      "tip": "Jusqu’à 3 voisins par feu d’artifice"
+      "hint": "Touchez un feu d’artifice pour faire éclater jusqu’à 3 ballons autour de lui. Faites-en éclater 21 au total.",
+      "tip": "Jusqu’à 3 ballons à la fois"
     },
     {
       "name": "Ronde",
-      "hint": "Réussissez 18 touches de suite. Un raté ou un crâne brise la série.",
+      "hint": "Réussissez 18 coups de suite. Un raté ou un crâne brise la série.",
       "tip": "Gardez la série",
       "prize": "Cierges magiques",
       "where": "Effet"
@@ -295,7 +296,7 @@ BalloonPop.locales.fr = {
     },
     {
       "name": "Éclats",
-      "hint": "Attendez que les ballons entourent une explosion, puis touchez-la. Frappez 16 voisins au total.",
+      "hint": "Laissez les ballons se regrouper autour du ballon explosif, puis touchez-le. Faites ainsi éclater 16 ballons à proximité.",
       "tip": "Déclenchez une explosion groupée"
     },
     {
@@ -305,7 +306,7 @@ BalloonPop.locales.fr = {
     },
     {
       "name": "Minuit",
-      "hint": "Éclatez 36 ballons avec une étoile ou un bouclier. Les éclairs comptent aussi.",
+      "hint": "Éclatez 36 ballons marqués d’une étoile ou d’un bouclier. Ceux que la foudre fait éclater comptent aussi.",
       "tip": "Visez étoiles et boucliers avec ⚡",
       "prize": "Fêtes d’hiver",
       "where": "Thème permanent"
@@ -313,11 +314,11 @@ BalloonPop.locales.fr = {
   ],
   "groups": ["Arbre à souhaits", "Cadeaux", "Sentier enneigé", "Avant minuit"],
   "tips": {
-    "score": "Enchaînez les touches pour atteindre ×5. Un raté ou un ballon sans crâne qui s’échappe remet le multiplicateur à zéro.",
+    "score": "Enchaînez les réussites pour atteindre ×5. Si vous manquez votre cible ou laissez passer un ballon sans crâne, le multiplicateur retombe à ×1.",
     "pops": "Chaque ballon éclaté compte. Une explosion peut en faire éclater plusieurs.",
     "gold": "Touchez uniquement les ballons étoilés. Vous pouvez laisser passer tous les ballons.",
-    "chain": "Une touche réussie ajoute un cran. Laissez passer les ballons à volonté. Un raté ou un crâne brise la série.",
-    "survive": "Enchaînez les touches pour atteindre ×5. Une fois le score atteint, gardez au moins une vie jusqu’à la fin.",
+    "chain": "Un seul coup compte, même si plusieurs ballons éclatent. Vous pouvez les laisser passer. Un raté ou un crâne brise la série.",
+    "survive": "Enchaînez les réussites pour atteindre ×5. Une fois le score atteint, gardez au moins une vie jusqu’à la fin.",
     "gust": "Éclatez les ballons quand les flèches du vent apparaissent. Par temps calme, vous pouvez les laisser passer.",
     "ice": "Visez les ❄ avec ou sans vent.",
     "bonus": "Éclatez les ballons ★ ou ❄. Les deux s’additionnent.",
@@ -326,7 +327,7 @@ BalloonPop.locales.fr = {
     "cold": "Seuls les ❄ comptent. Laissez passer les boucliers.",
     "neon": "Visez le losange au centre. Une touche suffit.",
     "starStreak": "Visez uniquement les ★. Vous pouvez les laisser passer. Un raté ou un crâne brise la série.",
-    "clean": "Une touche réussie ajoute un cran. Laissez passer les ballons à volonté. Un raté ou un crâne brise la série.",
+    "clean": "Un seul coup compte, même si plusieurs ballons éclatent. Vous pouvez les laisser passer. Un raté ou un crâne brise la série.",
     "anyWind": "Avec ou sans vent, tous les ballons éclatés comptent, même en chaîne.",
     "anyPop": "Évitez les crânes. Chaque ballon éclaté compte, même en chaîne.",
     "anyScore": "Tous les points comptent. Entretenez le combo et déclenchez des réactions en chaîne."
@@ -400,7 +401,7 @@ BalloonPop.locales.fr = {
     "newer": "Après",
     "complete": "Défi réussi !",
     "roundOver": "Manche terminée",
-    "need": " · encore ",
+    "need": "encore {n} ★",
     "locked": "Verrouillé · ",
     "bonusDone": " · Bonus réussi",
     "bonusReady": " · Défi débloqué",
@@ -408,14 +409,15 @@ BalloonPop.locales.fr = {
     "regular": "Niveau normal",
     "rules": "Règles",
     "earnStars": "Gagner des ★",
-    "goLevel": "Aller au niveau ",
+    "goLevel": "Aller au niveau {n}",
     "playDiamond": "Viser le ◆",
     "rating": "4 ★ jusqu’à 3 erreurs · 5 ★ sans erreur",
+    "ratingLife": "Gardez au moins une vie pour 4 ou 5 ★.",
     "goldErrors": "Crâne (−1 ♥) ou ballon ordinaire = 1 erreur.",
     "skullErrors": "Seuls les crânes comptent comme erreurs (−1 ♥).",
     "skullCount": "Crânes ",
     "regularHits": "Ballons ordinaires ",
-    "starErrors": "Erreurs ★",
+    "starErrors": "Erreurs retenues",
     "errors": "Erreurs",
     "survive": "Survivre",
     "rescueLimit": "♥ Sauvetage · maximum 3 ★",
@@ -445,7 +447,7 @@ BalloonPop.locales.fr = {
     "wellDone": "Bravo ! Une explosion peut aussi briser les deux boucliers.",
     "firstArmor": "Un ballon éclaté ! Essayez l’explosion au centre.",
     "bombLesson": "Un crâne coûte une vie et compte pour une erreur. Toucher le vide brise seulement la série.",
-    "streakSuccess": "Deux de suite ! Une chaîne en une touche ne compte qu’une fois.",
+    "streakSuccess": "Deux de suite ! Une réaction en chaîne ne compte que pour un coup.",
     "onePop": "Un ballon ! Évitez la bombe et éclatez le suivant.",
     "shield": "Bouclier",
     "again": "Touchez encore",
@@ -457,7 +459,7 @@ BalloonPop.locales.fr = {
     "penalty": "−1 ♥ · 1 erreur",
     "reset": "Série brisée",
     "error": "1 erreur",
-    "safe": "Les touches dans le vide et les ballons échappés ne comptent pas comme erreurs.",
+    "safe": "Toucher le vide ou laisser passer un ballon ne compte pas comme une erreur.",
     "restartStreak": " Recommencez une série. La meilleure est conservée.",
     "resetMulti": " Un raté ou un ballon sans crâne échappé annule le multiplicateur.",
     "stayAlive": "Survivez jusqu’à la fin du chrono.",
@@ -476,7 +478,7 @@ BalloonPop.locales.fr = {
     "skullHit": "Crâne = 1 erreur",
     "diamondMet": "◆ Objectif atteint · survivez",
     "onlyStars": "Uniquement ★ · laissez passer",
-    "step": "Une touche réussie = un cran",
+    "step": "Un coup réussi = +1",
     "points": "Marquez des points · jusqu’à ×5",
     "calm": "Avec ou sans vent",
     "everyPop": "Chaque ballon de la chaîne compte",
@@ -490,8 +492,8 @@ BalloonPop.locales.fr = {
     "both": "★ ou ❄ · les deux comptent",
     "bestKept": "Série brisée · record gardé",
     "tapStar": "Visez uniquement ★",
-    "crack": "Retouchez la fissure",
-    "doubleTap": "Deux touches ou explosion proche",
+    "crack": "Retouchez le même ballon",
+    "doubleTap": "Touchez deux fois ou utilisez une explosion",
     "lookDiamond": "Cherchez le losange",
     "onlySnow": "Seuls les ❄ comptent",
     "multi": "Enchaînez pour ×5",
@@ -528,17 +530,21 @@ BalloonPop.locales.fr = {
     "regularHit": "Ballon ordinaire touché",
     "skull": "Crâne touché",
     "max": "max. ",
-    "gap": "Monde suivant · encore ",
+    "gap": "Monde suivant · encore {n} ★",
     "mastered": "◆ Défi réussi !",
     "diamond": "Diamant gagné !",
     "incomplete": "Défi ◆ inachevé",
     "surviveToEnd": "Il fallait survivre jusqu’au bout",
-    "short": "Il manquait · ",
+    "short": {
+      "points": "Il manquait {n} point|Il manquait {n} points",
+      "pops": "Il manquait {n} ballon|Il manquait {n} ballons",
+      "clean": "Il manquait {n} coup réussi|Il manquait {n} coups réussis"
+    },
     "alsoDiamond": " et ◆",
     "finishWorld": ["Finir la vallée", "Finir la côte", "Finir la ville", "Finir les sommets"],
     "map": "Carte",
     "improveLevel": "Améliorer le niveau ",
-    "title": "Balloon Pop · Neige paisible · Bêta 2",
+    "title": "Balloon Pop · Neige paisible · Bêta 3",
     "stock": "Bonus · stock et recharges",
     "tracks": ["Valse aérienne", "Satie · Gymnopédie nº 1", "Bach · Prélude en do", "Tárrega · Guitare", "Jardin d’été · Orchestre", "Aléatoire"],
     "ambience": "Ambiance des décors",
@@ -584,12 +590,16 @@ BalloonPop.locales.fr = {
     "useHeart": "Continuer pour 1 ♥",
     "getHeart": "Obtenir un cœur",
     "end": "Terminer l’essai",
-    "paused": " s · pause",
+    "paused": "Pause",
     "keepTime": "Vos {n} ★ sont assurées, même en cas d’échec.",
     "resumeTime": "Reprenez là où vous étiez.",
     "useTime": "5 s de plus pour 1 charge",
-    "needMore": " · reste ",
-    "inRow": " de suite",
+    "needMore": {
+      "points": "Encore {n} point|Encore {n} points",
+      "pops": "Encore {n} ballon|Encore {n} ballons",
+      "clean": "Encore {n} coup réussi|Encore {n} coups de suite"
+    },
+    "rewardPattern": "{type} « {name} »",
     "noLives": "Plus de vies",
     "nearGoal": "Objectif proche",
     "forgive": "Efface jusqu’à 5 erreurs pour les ★",

@@ -90,3 +90,55 @@ test('Russian declension for levels, badge prices and refill attempts',()=>{
   assert.match(t.plural(t.missions.gold[1],22),/22 шара /);
   assert.match(t.plural(t.missions.neon[1],26),/26 неоновых шаров/);
 });
+
+test('The daily clock, winter reward and level link use the selected language',()=>{
+  for(const code of codes){
+    const t=language(code);
+    assert.match(t.ui.title,/3$/);
+    assert.equal(t.duration(45),'45'+(['ko','ja'].includes(code)?'':'\u00a0')+t.sec);
+    assert.doesNotMatch(t.ui.reward,/[{}]/);
+    assert.notEqual(t.streakBest,t.comboBest);
+    assert.match(t.ui.goLevel.replace('{n}','1.2'),/1\.2/);
+    const prize=t.reward(t.winter[0].where,t.winter[0].prize);
+    assert.ok(prize.includes(t.winter[0].where)&&prize.includes(t.winter[0].prize));
+    assert.doesNotMatch(prize,/[{}]/);
+    if(['ja','zh'].includes(code))assert.match(prize,/「.+」/);
+    if(code==='ko')assert.match(prize,/‘.+’/);
+  }
+  assert.equal(language('ja').ui.goLevel.replace('{n}','1.2'),'ステージ1.2へ');
+  assert.equal(language('ko').ui.goLevel.replace('{n}','1.2'),'1.2단계로 이동');
+});
+
+test('Complete count messages in all languages and for every goal type',()=>{
+  for(const code of codes){
+    const t=language(code);
+    const messages=[t.ui.need,t.ui.gap];
+    for(const kind of ['clean','points','pops'])messages.push(t.ui.needMore[kind],t.ui.short[kind]);
+    for(const n of [1,2,3,5,11,12,21,22,25,101,110,16000]){
+      for(const msg of messages){
+        const text=t.plural(msg,n);
+        assert.doesNotMatch(text,/undefined|\||[{}]/);
+        assert.equal(text.match(/\d+/g)?.join(''),String(n));
+      }
+    }
+  }
+  const ru=language('ru');
+  for(const [n,s] of [[1,'очко'],[2,'очка'],[5,'очков'],[11,'очков'],[21,'очко']])
+    assert.equal(ru.plural(ru.ui.needMore.points,n),'Ещё '+n+' '+s);
+});
+
+test('Spanish and Brazilian Portuguese agree with one missing star, point or hit',()=>{
+  for(const [code,verb,hit] of [['es','faltan','acierto'],['pt','faltam','acerto']]){
+    const t=language(code);
+    for(const msg of [t.ui.need,t.ui.gap]){
+      assert.ok(t.plural(msg,1).endsWith('falta 1 ★'));
+      assert.ok(t.plural(msg,2).endsWith(verb+' 2 ★'));
+    }
+    assert.equal(t.plural(t.ui.needMore.clean,1),'Falta 1 '+hit);
+    assert.equal(t.plural(t.ui.needMore.clean,3).toLowerCase(),verb+' 3 '+hit+'s seguidos');
+    assert.match(t.plural(t.ui.needMore.points,1),/^Falta 1 /);
+  }
+  const pt=language('pt');
+  assert.equal(pt.plural(pt.ui.short.points,1),'Faltou 1 ponto');
+  assert.equal(pt.plural(pt.ui.short.points,2),'Faltaram 2 pontos');
+});

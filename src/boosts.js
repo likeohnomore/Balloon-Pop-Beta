@@ -59,7 +59,7 @@ BalloonPop.Boosts=options=>{
     // At zero lives a final has a provisional value of zero. Rescue keeps the score.
     // A skull resets the current streak, but not the best one earned this round.
     const final=g.config.task==='survive';
-    const label=g.manual?t.comboBest:t.missions[g.config.task][0];
+    const label=g.manual?t.streakBest:t.missions[g.config.task][0];
     const goal=label+' '+(final?g.score:g.value)+' / '+g.target;
     const notes=[];
     if(g.manual)notes.push(t.ui.resetStreak);
@@ -79,7 +79,7 @@ BalloonPop.Boosts=options=>{
     set('useHeart',n?t.ui.useHeart:t.ui.getHeart);
     set('skipHeart',t.ui.end);
     show('boostRescue',t.lost,
-      goal+' · '+Math.ceil(g.time)+t.ui.paused,receipt);
+      goal+' · '+t.duration(Math.ceil(g.time))+' · '+t.ui.paused,receipt);
   }
   function moreTime(receipt=''){
     const g=context.time,n=progress.available('time'),next=g.timeOffer;
@@ -89,9 +89,10 @@ BalloonPop.Boosts=options=>{
       t.ui.resumeTime);
     set('useTime',n?t.ui.useTime:t.ui.getBoost);
     set('skipTime',g.rating?t.ui.keepStars.replace('{n}',g.rating):t.ui.end);
+    const unit=g.manual?'clean':g.config.task==='score'?'points':'pops';
     show('boostTime',t.out,
       t.ui.forStars+next.stars+' ★ · '+(g.manual?g.combo:g.value)+' / '+next.goal+
-      t.ui.needMore+next.need+(g.manual?t.ui.inRow:''),receipt);
+      ' · '+t.plural(t.ui.needMore[unit],next.need),receipt);
   }
   const kinds=['heart','time','errors'];
   function stock(added=false){
@@ -110,7 +111,7 @@ BalloonPop.Boosts=options=>{
     const card=$('showPack');
     card.querySelector('b').textContent=t.ui.buyPack;
     card.querySelector('small').textContent=t.ui.pack.replace('{n}',pack);
-    set('videoLabel',t.ui.adCharge+seconds+(' '+t.sec));
+    set('videoLabel',t.ui.adCharge+t.duration(seconds));
     const only=origin===review?'errors':origin===rescue?'heart':origin===moreTime?'time':'';
     for(const kind of kinds){
       const button=$(kind==='heart'?'watchHeart':kind==='time'?'watchTime':'watchErrors');
@@ -151,7 +152,7 @@ BalloonPop.Boosts=options=>{
       const ratio=played/(seconds*1000);
       if(ratio>=1)return grant('video',kind);
       $('clipProgress').value=ratio;
-      set('clipTime',Math.ceil(seconds*(1-ratio))+(' '+t.sec));
+      set('clipTime',t.duration(Math.ceil(seconds*(1-ratio))));
       if(!art.reduced)tiles.forEach((canvas,i)=>{
         const lift=Math.sin(ratio*Math.PI*4+i*2)*9;
         canvas.style.transform='translateY('+lift+'px) rotate('+lift*.7+'deg)';

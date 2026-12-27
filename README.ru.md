@@ -5,11 +5,17 @@
 <h3 align="center">
   <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/">▶ Играть в браузере</a> &nbsp;·&nbsp;
   <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.2/Balloon-Pop-Beta-2.html">↓ Скачать Бету 2</a> &nbsp;·&nbsp;
-  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/tag/v1.0.0-beta.2">О релизе</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/tag/v1.0.0-beta.2">О Бете 2</a> &nbsp;·&nbsp;
   <a href="README.md">English</a>
 </h3>
 
-## Бета 2 · Играйте на своём языке
+## Бета 3 · Тексты и интерфейс
+
+В Бете 3 уточнили правила серий, бонусов и получения звёзд на всех восьми языках. Подсказки учитывают число оставшихся очков, шаров и попаданий. В ежедневных испытаниях у счёта и сравнения с рекордом теперь есть отдельное место. На узких экранах увеличили мелкие подписи, улучшили переносы и разделили столбцы итогов.
+
+Чтобы запустить Бету 3 из этой ветки, откройте `index.html` или выполните `node build.cjs` и откройте `dist/Balloon-Pop-Beta-3.html`. Ссылки на опубликованный релиз ведут к Бете 2.
+
+## Выбор языка
 
 [Русский](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ru) · [English](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=en) · [Français](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=fr) · [Español](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=es) · [Português (Brasil)](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=pt) · [简体中文](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=zh) · [日本語](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ja) · [한국어](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ko)
 
@@ -52,7 +58,7 @@
 ## Как играть в бету
 
 - **В браузере** · [Откройте игру](https://likeohnomore.github.io/Balloon-Pop-Beta/) и играйте мышью или касаниями. Регистрация не нужна.
-- **Без интернета** · [Скачайте один HTML-файл](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.2/Balloon-Pop-Beta-2.html) (около 32 МиБ) и откройте его в браузере на компьютере. Внутри уже есть графика, музыка и звуковые эффекты.
+- **Без интернета** · [Скачайте HTML-файл Беты 2](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.2/Balloon-Pop-Beta-2.html) (около 32 МиБ) и откройте его в браузере на компьютере. Внутри уже есть графика, музыка и звуковые эффекты.
 - **Сохранения** · Прогресс хранится в браузере на этом устройстве. У сайта и скачанного файла разные сохранения. Если очистить данные сайта, прогресс пропадёт.
 - **Бусты** · Кампанию можно пройти без них. Покупки и просмотр рекламы в магазине работают в деморежиме, без списаний и реальных рекламных роликов.
 
@@ -69,7 +75,7 @@
 node build.cjs
 ```
 
-Сборка создаст `dist/Balloon-Pop-Beta-2.html` и обновит `local-audio.js` для локального запуска. Используются только встроенные модули Node.js.
+Сборка создаст `dist/Balloon-Pop-Beta-3.html` и обновит `local-audio.js` для локального запуска. Используются только встроенные модули Node.js.
 
 </details>
 

@@ -111,7 +111,7 @@ BalloonPop.Briefing=(()=>{
       if(windy||scene==='slowPop'){
         c.font='900 17px Arial';c.fillStyle=retro?'#155482':'#97edff';
         const pops=t>=3.02?2:t>=1.98?1:0;
-        c.fillText(scene==='slowPop'?(slow?'❄  '+slowTime(3.5-(t-.94),copy)+' '+copy.sec+'    ·    '+copy.example[1]+' '+pops:
+        c.fillText(scene==='slowPop'?(slow?'❄  '+copy.duration(slowTime(3.5-(t-.94),copy))+'    ·    '+copy.example[1]+' '+pops:
           copy.example[2]):
           calm?copy.example[3]:gust||Math.cos(2*t-2.7)>0?'→ → →':'← ← ←',180,16);
       }

@@ -394,7 +394,7 @@
     const el=$('extra');
     if(daily){
       const d=dayNumber(),q=modes.challenge(d);
-      el.innerHTML='<h3>'+dayName(d)+' · 45 '+t.sec+'</h3><h2>'+t.daily[q.kind][0]+'</h2><p>'+
+      el.innerHTML='<h3>'+dayName(d)+' · '+t.duration(45)+'</h3><h2>'+t.daily[q.kind][0]+'</h2><p>'+
         t.daily[q.kind][1]+'</p><b>'+t.ui.goal+' '+q.goal+' · '+t.best+' '+best(d)+'</b>'+
         '<div class="actions"><button id="today" class="secondary">'+t.ui.today+
         '</button><button id="history" class="secondary">'+t.ui.archive+'</button></div>';
@@ -446,7 +446,7 @@
       '<button data-stage="'+i+'" aria-pressed="'+(chapter===i)+'" aria-label="'+
         (i+1)+' · '+t.winter[i].name+(i<tier?' ✓':'')+'" '+(i>tier?'disabled':'')+'>'+
         (i<tier?'✓':i>tier?icon('lock'):i+1)+'</button>').join('');
-    $('seasonName').textContent=(chapter+1)+'. '+t.winter[q.index].name+'  ·  45 '+t.sec;
+    $('seasonName').textContent=(chapter+1)+'. '+t.winter[q.index].name+'  ·  '+t.duration(45);
     if(progress.data.winter[chapter])$('seasonName').textContent+='  ·  '+progress.data.winter[chapter]+'/'+q.goal;
     $('winterGoal').textContent=t.winter[q.index].hint;
     const next=t.winter.slice(chapter).find(item=>item.prize);
@@ -522,7 +522,7 @@
       focusWinter(i);
       const q=Winter.chapters[i];
       const how=t.winter[q.index].hint;
-      return showBrief(t.groups[Math.floor(i/3)]+' · '+(i+1)+' · 45 '+t.sec,
+      return showBrief(t.groups[Math.floor(i/3)]+' · '+(i+1)+' · '+t.duration(45),
         {goal:t.winter[q.index].name,how,scene:examples.winter[i]},()=>startWinter(i,true));
     }
     if(extra!=='winter')previousMode={extra,continuous};
@@ -541,11 +541,11 @@
     $('resultLevel').textContent=t.groups[Math.floor(i/3)]+' · '+t.winter[q.index].name;
     $('resultTitle').textContent=won?(last?t.ui.treeLit:t.ui.stageClear):
       (round.lives?t.out:t.lost);
-    $('resultScore').textContent=(i===5?t.comboBest+' · ':'')+gathered+' / '+q.goal;
+    $('resultScore').textContent=(i===5?t.streakBest+' · ':'')+gathered+' / '+q.goal;
     $('summary').textContent=!won?t.winter[q.index].hint:last?
       t.ui.allYear+
         (retro()?t.ui.inCartoon:''):t.winter[q.index].prize?
-      (fresh?t.ui.unlocked:'✓ ')+t.winter[q.index].where+' «'+t.winter[q.index].prize+'»':
+      (fresh?t.ui.unlocked:'✓ ')+t.reward(t.winter[q.index].where,t.winter[q.index].prize):
       t.ui.next+t.winter[i+1].name;
     targets('result',0);
     show('equipPrize',won&&!!q.key);
@@ -589,6 +589,7 @@
     archivePage=Math.max(0,Math.floor((modes.today()-dayNumber())/7));
     const input=$('pickDay'),iso=d=>new Date(d*86400000).toISOString().slice(0,10);
     $('jump').firstElementChild.textContent=t.ui.pickDate;
+    $('selectedDate').textContent=dayName(dayNumber());
     input.min=iso(modes.first);input.max=iso(modes.today());input.value=iso(dayNumber());
     input.onchange=()=>{
       if(input.value&&input.validity.valid){
@@ -617,7 +618,7 @@
   function startExtra(day=dayNumber(),confirmed=false){
     if(extra==='daily'&&!confirmed){
       const q=modes.challenge(day);
-      return showBrief(t.daily[q.kind][0]+' · 45 '+t.sec,{goal:t.missions.score[1].replace('{n}',t.number(q.goal)),
+      return showBrief(t.daily[q.kind][0]+' · '+t.duration(45),{goal:t.missions.score[1].replace('{n}',t.number(q.goal)),
         how:t.daily[q.kind][1],scene:examples.daily[q.kind]},()=>startExtra(day,true));
     }
     dailyClock=0;
@@ -753,7 +754,7 @@
     $('fill').style.width=starCount*4+'%';
     document.querySelector('.progressTrack i').hidden=w===worlds.length-1;
     $('access').textContent=route?.remaining?
-      t.world+' '+(route.world+1)+t.ui.need+route.remaining+' ★':
+      t.world+' '+(route.world+1)+' · '+t.plural(t.ui.need,route.remaining):
       w===4?t.star+' '+progress.total+' / 125':starCount>=gate?t.unlocked:t.unlock;
     title($('total').parentElement,t.star+' '+starCount+'/25');
     all('.tile').forEach((el,k)=>{
@@ -783,14 +784,14 @@
     $('objective').textContent=aim.map;
     $('starGuide').textContent=canChoose?t.ui.rules:t.ui.earnStars;
     title($('target'),$('starGuide').textContent+' · '+t.goals+' · '+cfg.id+' · '+aim.goal);
-    $('length').textContent=cfg.duration+' '+t.sec;
+    $('length').textContent=t.duration(cfg.duration);
     if(extra){
       $('play').disabled=false;
       $('play').innerHTML=icon('play')+'<span>'+t.play+'</span>';
       title($('play'),t.play+' · '+$(extra).textContent);return;
     }
     if(!continuous&&route){
-      const action=t.ui.goLevel+levels[route.to].id;
+      const action=t.ui.goLevel.replace('{n}',levels[route.to].id);
       if(!route.remaining)$('access').textContent=t.openAfter(levels[route.to].id);
       $('play').innerHTML=icon('next')+'<span>'+action+'</span>';
       title($('play'),action+' · '+$('access').textContent);
@@ -811,7 +812,7 @@
       motion.enter($('journey'),step*14,0,260);
     }
   }
-  const ratingText=()=>t.ui.rating;
+  const ratingText=()=>t.ui.rating+'<br>'+t.ui.ratingLife;
   const errorRule=task=>task==='gold'?
     t.ui.goldErrors:
     t.ui.skullErrors;
@@ -843,8 +844,8 @@
     element.hidden=!!round?.zen;
     if(round?.winter&&id==='pause'){
       const g=round;
-      element.textContent=(g.chapter===5?t.ui.now+g.streak+' / '+g.winter.goal+' · '+t.comboBest+' '+g.gathered:
-        g.gathered+' / '+g.winter.goal)+' · '+Math.ceil(g.time)+' '+t.sec;return;
+      element.textContent=(g.chapter===5?t.ui.now+g.streak+' / '+g.winter.goal+' · '+t.streakBest+' '+g.gathered:
+        g.gathered+' / '+g.winter.goal)+' · '+t.duration(Math.ceil(g.time));return;
     }
     if(round?.daily&&id==='pause'){
       element.textContent=t.best+' · '+best(round.daily.day);return;
@@ -853,9 +854,9 @@
       const g=round;
       const boxes=ids=>'<div class="runStats">'+ids.map(([key,value])=>'<span>'+key+'<b>'+value+'</b></span>').join('')+'</div>';
       const stats=id==='help'?null:g.campaign&&g.ratingRules?
-        (g.challenge?[[t.lives,g.lives],[t.time,Math.ceil(g.elapsed)+' '+t.sec],[t.ui.skulls,g.bombHits]]:null):
-        g.winter?[[t.time,t.decimal(g.elapsed)+' '+t.sec],
-          [g.chapter===5?t.comboBest:t.ui.counted,g.gathered],[t.lives,g.lives]]:
+        (g.challenge?[[t.lives,g.lives],[t.time,t.duration(Math.ceil(g.elapsed))],[t.ui.skulls,g.bombHits]]:null):
+        g.winter?[[t.time,t.duration(t.decimal(g.elapsed))],
+          [g.chapter===5?t.streakBest:t.ui.counted,g.gathered],[t.lives,g.lives]]:
         [continuous?[t.wave,g.wave]:[t.totalPops,g.counters.pops],[t.comboBest,g.counters.chain],[t.bestBurst,g.bestBurst]];
       element.innerHTML=id==='help'?'<div class="eventList">'+
         Flow.events.map((key,n)=>'<span><b>'+(n+1)*5+'</b> '+t.events[key]+'</span>').join('')+'</div>':
@@ -867,8 +868,8 @@
     }
     if(id==='pause'){
       const g=round,c=g.challenge;
-      const first=c?[extraLabel(c.kind),c.best]:g.manual?[t.comboBest,g.value]:[t.star,g.rating+' / 5'];
-      const stats=[first,[t.time,Math.ceil(g.time)+' '+t.sec],[t.lives,g.lives]];
+      const first=c?[extraLabel(c.kind),c.best]:g.manual?[t.streakBest,g.value]:[t.star,g.rating+' / 5'];
+      const stats=[first,[t.time,t.duration(Math.ceil(g.time))],[t.lives,g.lives]];
       const task=g.config.task,goal=g.normalGoal?g.target:nextThreshold(g),done=c&&c.best>=c.goal;
       const current=c?'◆ '+extraLabel(c.kind)+' · '+(done?'✓ '+c.best:c.now)+' / '+c.goal:
         !g.ratingRules?t.ui.legacy:
@@ -1039,7 +1040,7 @@
   }
   function finishLine(g){
     if(g.overtime)return t.ui.keptTime+g.keptStars+' ★';
-    if(g.manual&&g.combo<g.value)return t.comboBest+' '+g.value;
+    if(g.manual&&g.combo<g.value)return t.streakBest+' '+g.value;
     if(g.config.task==='survive'&&g.value>=g.target){
       const best=progress.best(g.level);
       if(!best)return t.ui.record;
@@ -1078,7 +1079,7 @@
       g.config.task==='gust'?t.ui.calm:
         t.ui.everyPop;
     $('errors').classList.remove('warn');
-    $('errors').textContent=clean?t.comboBest+' '+c.best:t.ui.savedStars;
+    $('errors').textContent=clean?t.streakBest+' '+c.best:t.ui.savedStars;
     $('closing').textContent=done?t.ui.reached+' ✓':t.keep;
   }
   function showMission(g,cracked){
@@ -1100,7 +1101,7 @@
       t.ui.stay;
     else if(task==='gust')line=g.wind?t.ui.wind:t.ui.waitWind;
     else if(task==='slowPop')line=g.slow?
-      '❄ '+examples.slowTime(g.slow,t)+' '+t.sec+t.ui.popCounts:
+      '❄ '+t.duration(examples.slowTime(g.slow,t))+t.ui.popCounts:
       t.ui.slow;
     else if(task==='bonus')line=t.ui.both;
     else if(g.manual)line=g.combo===0&&(g.emptyHits||g.bombHits)?
@@ -1121,8 +1122,8 @@
     const i=g.chapter,bar=$('questBar'),slow=i===6&&g.slow>0;
     let line=t.winter[i].tip;
     if(i===1&&cracked)line=t.ui.crack;
-    if(slow)line='❄ '+slowText+' '+t.sec+t.ui.popCounts;
-    if(i===5&&g.streak<g.gathered)line=t.comboBest+' · '+g.gathered;
+    if(slow)line='❄ '+t.duration(slowText)+t.ui.popCounts;
+    if(i===5&&g.streak<g.gathered)line=t.streakBest+' · '+g.gathered;
     if(g.emptyCasts>=3)line=t.ui.waitGroup;
     $('questText').textContent=line;
     $('quest').classList.remove('bonus');
@@ -1151,7 +1152,7 @@
     BalloonPop.Streak.show($('streakFx'),g,retro(),t.salutes);
     const near=wave&&g.recordTarget&&close===0?t.equal:
       wave&&close>0&&close<=500?t.near+' · '+close:'';
-    const eventLabel=event?t.events[event]+' · '+Math.ceil(Flow.bonusTime-elapsed)+' '+t.sec:'';
+    const eventLabel=event?t.events[event]+' · '+t.duration(Math.ceil(Flow.bonusTime-elapsed)):'';
     const dailyMet=g.daily&&score>=g.daily.goal;
     const notice=g.clock-g.lifeAt<1.25?(g.lastLoss==='rescue'?t.ui.rescued:t.minus):
       dailyMet?(slow>0?t.ui.newRecord:t.ui.recordNow):
@@ -1221,11 +1222,11 @@
     $('notice').textContent=notice;
     $('notice').classList.toggle('warning',g.clock-g.lifeAt<1.25);
     $('gust').textContent=wind?(wind>0?'→→':'←←'):'';
-    $('timer').textContent=sec+' '+t.sec;
+    $('timer').textContent=t.duration(sec);
     $('time').classList.toggle('urgent',round.finale);
     $('meter').firstElementChild.style.transform='scaleX('+sec/(g.overtime||cfg.duration)+')';
     show('slow',slow>0&&g.chapter!==6&&!(g.normalGoal&&cfg.task==='slowPop'));
-    if(slow>0)$('slow').textContent=t.slow+' · '+slowText+' '+t.sec;
+    if(slow>0)$('slow').textContent=t.slow+' · '+t.duration(slowText);
   }
 
   let openBoosts;
@@ -1286,7 +1287,7 @@
       const cfg=levels[i];
       const finish=cfg.task==='survive'||diamondMode(i)?
         t.ui.surviveTimer:t.ui.targetFinish;
-      const info=t.level+' '+cfg.id+' · '+cfg.duration+' '+t.sec+' · '+finish;
+      const info=t.level+' '+cfg.id+' · '+t.duration(cfg.duration)+' · '+finish;
       return showBrief(info,objective(i),()=>start(i,true));
     }
     selected=i;
@@ -1432,12 +1433,12 @@
     $('resultStars').innerHTML=rating(count);
     title($('resultStars'),t.star+' '+count+'/5');
     const final=cfg.task==='survive';
-    const metric=cfg.task==='slowPop'?t.ui.slowed:round.precision?t.ui.starBalloons:round.manual?t.comboBest:
+    const metric=cfg.task==='slowPop'?t.ui.slowed:round.precision?t.ui.starBalloons:round.manual?t.streakBest:
       cfg.task==='gold'?t.gold:t.missions[cfg.task][0];
     $('resultScore').textContent=final||cfg.task==='score'?t.score+' '+round.score:
       metric+' · '+(round.normalGoal?Math.min(value,round.target)+' / '+round.target:value);
     const personalBest=round.missionRules?progress.best(level):progress.records[level];
-    const summary=round.goalMet?[t.ui.finished+t.decimal(round.elapsed)+' '+t.sec]:record?[t.record]:personalBest?[t.best+' '+personalBest]:[];
+    const summary=round.goalMet?[t.ui.finished+t.duration(t.decimal(round.elapsed))]:record?[t.record]:personalBest?[t.best+' '+personalBest]:[];
     const c=round.challenge;
     let diamond='';
     if(round.mastered)diamond=hadDiamond?t.ui.challengeDone:t.ui.earned;
@@ -1466,7 +1467,7 @@
       summary.push(why+' · '+t.ui.max+round.starLimit+' ★');
     }
     const gap=cfg.slot===4&&!last&&!progress.worldOpen(w+1)?gate-progress.worldStars(w):0;
-    if(gap)summary.push(t.ui.gap+gap+' ★');
+    if(gap)summary.push(t.plural(t.ui.gap,gap));
     $('summary').textContent=summary.join(' · ');
     if(c&&round.ratingRules){
       // A ◆ run has its own success condition even when this attempt earns
@@ -1478,7 +1479,7 @@
       show('resultStars',false);
       $('resultScore').textContent=round.mastered?'':
         !lives?t.ui.surviveToEnd:
-        t.ui.short+(c.goal-c.best);
+        t.plural(t.ui.short[c.kind],c.goal-c.best);
       $('summary').textContent=t.ui.savedStars+
         (hadDiamond&&!round.mastered?t.ui.alsoDiamond:'');
       title($('resultStars'),$('summary').textContent);
