@@ -589,7 +589,6 @@ body:not(.retro) #combo[data-rank="7"]::before{background:linear-gradient(120deg
 
 #backdropName{width:48%;text-align:left}
 .backdrop{margin-top:.4rem}
-body:not(.retro) .backdrop+#launch #play{margin-top:.4rem}
 :root:has(body:not(.retro) #menu:not([hidden])){font-size:min(19px,1.93vh,3.55vw)}
 @media(max-height:580px) and (min-aspect-ratio:6/5){
   :root:has(body:not(.retro) #menu:not([hidden])){font-size:min(2.81vh,1.81vw)}
@@ -1144,13 +1143,6 @@ body:not(.retro) #diamondResult{background:#ffdf89;color:#462960;box-shadow:inse
   #menu.zen #extra,#menu.zen #extra label{margin-block:2px}
   #menu.zen #play{margin-top:2px}
 }
-/* Browser controls can leave even less space. Keep Play just below the Zen options. */
-@media (orientation:landscape) and (max-height:319px){
-  #menu.zen .choose{display:flex;flex-direction:column}
-  #menu.zen .choose>*{flex-shrink:0}
-  #menu.zen :is(.choices,.backdrop){order:1}
-  #menu.zen #play{margin-bottom:6px}
-}
 @media (orientation:landscape) and (max-width:560px){
   #app:has(#menu.zen) #winter:not(.seen){margin-right:0}
   #app:has(#menu.zen) #giftLabel{top:100%;left:0;transform:none}
@@ -1239,8 +1231,6 @@ body:not(.retro) .ratingChecks .short b{color:#ffb6a6}
   #menu.map .choose:has(#pickBoost:not([hidden])) #target{margin-block:.24rem}
 }
 @media(max-height:352px) and (orientation:landscape){
-  #menu .choose #launch #pickBoost{min-height:32px;margin-top:.32rem}
-  #menu .choose #launch:has(#pickBoost:not([hidden])) #play{margin-top:.32rem;min-height:32px}
   #menu .choose:has(#pickBoost:not([hidden])) .progress{margin-block:.22rem}
 }
 #resultBoost{flex:1;margin-top:.55rem;color:var(--deep);font-size:clamp(13px,1rem,18px);border:2px solid currentColor}
@@ -1555,3 +1545,257 @@ body:not(.retro) .ratingChecks .short b{color:#ffb6a6}
 #pickDay::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;cursor:pointer}
 #pickDay:focus-visible{opacity:1}
 .dateField:has(:focus-visible) #selectedDate{visibility:hidden}
+
+/* Mobile layout · Beta 4
+   Actions stay outside the scrolling regions. Native dialog focus on Continue
+   must not move the goal above the top edge of the screen. */
+#brief[open]{
+  display:flex;flex-direction:column;overflow:hidden;
+  max-height:calc(100dvh - var(--top) - var(--bottom));
+  top:var(--top);bottom:var(--bottom)
+}
+#briefInfo,#briefGoal,#briefActions{flex:none}
+#briefActions{display:flex;align-items:stretch;gap:7px;margin-top:8px}
+#brief #briefActions #continue{min-width:0;margin:0;flex:1}
+.scrollControl{
+  flex:0 0 42px;min-height:42px;background:var(--track);color:var(--ink);
+  border:1px solid var(--soft);border-radius:var(--button);font-size:16px
+}
+.scrollControl svg{transform:rotate(90deg)}
+.scrollControl.up svg{transform:rotate(-90deg)}
+#briefBody,#menuBody,#pauseBody{
+  min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;touch-action:pan-y
+}
+#briefBody{margin-top:5px}
+#brief #briefBody #briefHow{margin-top:0;font-size:clamp(14px,1rem,16px)}
+#brief #goalLadder small,#brief #goalLadder b{font-size:clamp(12px,.9rem,15px)}
+#brief #continue{min-height:42px}
+#brief #briefInfo{font-size:max(12px,.86rem);letter-spacing:.04em}
+#brief #example{max-width:100%;object-fit:contain}
+#menu .choose{
+  display:flex;flex-direction:column;min-height:0;max-height:100%;overflow:hidden
+}
+#menuBody{position:relative;contain:paint;padding:4px 4px 6px;margin:-4px -4px 0;flex:0 1 auto}
+:is(#menuBody,#briefBody,#pauseBody).moreBelow{mask-image:linear-gradient(black calc(100% - 14px),transparent)}
+:is(#menuBody,#briefBody,#pauseBody).moreAbove{mask-image:linear-gradient(transparent,black 14px)}
+#launch{flex:none;padding-top:5px}
+#menu .choose #launch #play,#menu .choose #launch #pickBoost{margin-top:0;min-height:44px}
+#launch:has(.scrollControl:not([hidden])){border-top:1px solid var(--soft)}
+#menu #launch:has(.scrollControl:not([hidden])) :is(#play,#pickBoost) i{display:none}
+#menu #launch:has(.scrollControl:not([hidden])) #pickBoost{min-width:26%;max-width:37%;padding-inline:3px}
+#menu #launch:has(.scrollControl:not([hidden])) #play{font-size:clamp(13px,1.3rem,20px);padding-inline:4px}
+#menu #launch :is(#play,#pickBoost){height:auto;padding-block:.32em}
+#menu .choose #launch #play{min-height:max(44px,3.35rem);line-height:1.13}
+#menu #launch #pickBoost{overflow-wrap:anywhere;line-height:1.15}
+#menu #play span,#menu #pickBoost span{min-width:0;overflow-wrap:anywhere}
+#menu #modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+#menu #modes button,#menu #theme button{
+  font-size:clamp(12px,1rem,18px);line-height:1.12;min-width:0;min-height:40px;
+  height:auto;padding-block:.28em;white-space:normal
+}
+html[lang=ru] #menu #modes #endless{font-size:clamp(12px,.96rem,18px);white-space:normal}
+#menu #modes button span,#menu #theme button span{min-width:0;overflow-wrap:anywhere}
+#menu :is(#prev,#forward,#target,#languageOpen,#soundOpen,#backdrop,#starMode,#diamondMode){
+  min-height:40px;font-size:clamp(12px,.92rem,17px)
+}
+#menu #worldNum,#menu .progress :is(#total,#access),#menu #target #starGuide{font-size:clamp(12px,.85rem,16px)}
+#menu #worldName{font-size:clamp(15px,1.35rem,25px);white-space:normal;overflow-wrap:anywhere}
+#menu #levels .tile b{font-size:clamp(13px,1.4rem,24px)}
+#menu #levels .tile.locked b{font-size:clamp(12px,.94rem,18px)}
+#menu #tour .tile{min-height:40px}
+#menu #theme,#menu #modes{gap:4px}
+#menu #theme button{gap:3px}
+#menu #theme button .icon{width:1.14em;height:1.14em}
+#menu #backdrop{padding:.32em .48em}
+#menu .progressTrack{min-width:12px}
+#menu #access{min-width:0;text-align:right;white-space:normal;overflow-wrap:anywhere}
+#menu #tour #target{line-height:1.15;min-height:40px;font-size:max(12px,.9rem)}
+#menu #tour #target #starGuide{white-space:normal;overflow-wrap:anywhere;font-size:max(12px,.85rem)}
+#menu #tour #target #objective{font-size:max(12px,.9rem)}
+#menu #missionRow #goalMode button{flex:1;min-width:40px}
+#menu #worldNav button{min-width:40px}
+#menu #target b,#menu #target strong{min-width:0}
+#menu #pickBoost{font-size:clamp(12px,.97rem,18px)}
+#menu:lang(es) #launch #pickBoost{min-width:30%;max-width:41%}
+#menu #menuBody :is(#extra,#marathon) :is(label,p,b,span,h3),#menu #menuBody .setting h3{font-size:max(12px,.9rem)}
+#menu #menuBody #extra h2{font-size:max(15px,1.3rem)}
+#menu #menuBody #extra button{font-size:max(12px,1rem);height:auto;min-height:40px}
+#menu #menuBody #extra .zenNav b{overflow-wrap:anywhere;line-height:1.2}
+#menu #menuBody #marathon #highScore{font-size:max(17px,1.5rem)}
+#menuBody #extra .toggle button{min-height:40px}
+#menuBody #extra .toggle button,#menuBody #waveHelp{font-size:max(12px,.95rem)}
+#menuBody #waveHelp{min-height:40px}
+#resultCard #resultActions :is(button,#rewards,#retry,#back,#next),
+#pauseCard :is(#resume,#leave,#restart,#tryPause){
+  min-height:40px;height:auto;line-height:1.15;padding-block:.35em;font-size:clamp(13px,1rem,20px)
+}
+#resultCard #resultActions #next,#pauseCard #resume{min-height:44px;font-size:clamp(15px,1.18rem,24px)}
+#pauseCard #pauseTip,#resultCard #summary{font-size:clamp(13px,1rem,18px)}
+#pauseCard #pausedLevel,#resultCard #resultLevel{font-size:max(12px,.9rem);letter-spacing:.035em}
+#resultCard .ratingChecks{overflow-wrap:anywhere}
+#resultCard .ratingChecks>*{min-width:0}
+#arena #questText,#arena #accuracy,#arena #combo{font-size:clamp(12px,.9rem,18px)}
+#arena #quest{height:auto;min-height:1.6em;line-height:1.2}
+#arena #accuracy{line-height:1.2}
+#arena #accuracy>*{min-width:0;overflow-wrap:anywhere}
+#arena #closing{text-align:right}
+#arena #errors{white-space:normal}
+#resultCard .ratingChecks span b{white-space:normal;overflow-wrap:normal}
+#resultCard .ratingChecks span{overflow-wrap:anywhere}
+#arena #timer{font-size:max(13px,1em)}
+#arena.onMission #stats #mission{font-size:clamp(12px,3.6vw,16px)}
+#arena #notices{font-size:clamp(12px,.93rem,17px)}
+#app:has(#pauseCard:not([hidden])) #tools{flex-direction:row}
+#overlay:has(#pauseCard:not([hidden])){padding-top:calc(var(--top) + 52px)}
+#overlay #pauseCard{max-height:100%;max-width:100%;overflow:hidden;display:flex;flex-direction:column}
+#pauseBody{padding:3px;margin:-3px;flex:0 1 auto}
+#pauseCard #pauseActions{display:flex;gap:7px;flex:none;margin-top:max(7px,.6rem)}
+#pauseCard #pauseActions #resume{min-width:0;margin:0;flex:1;overflow-wrap:anywhere}
+#pauseCard .actions{flex:none}
+#pauseCard .targets .runStats span{font-size:max(12px,.83rem)}
+#pauseCard .targets .runStats b{font-size:max(13px,1.18rem)}
+#pauseCard #pauseTitle{font-size:max(16px,1.45rem)}
+#resultCard .targets .ratingChecks :is(strong,b,span){font-size:max(12px,.95rem)}
+#arena #hud #stats :is(#number,#earned){font-size:max(12px,.86em)}
+#arena:not(.onMission) #hud #stats #mission{font-size:max(12px,1em)}
+#soundPanel{max-height:min(94dvh,100dvh - var(--top) - var(--bottom));top:var(--top);bottom:var(--bottom)}
+#soundPanel button:not(.primary){font-size:clamp(12px,2.95vw,14px)}
+@media (max-width:600px) and (max-aspect-ratio:6/5){
+  #menu,#menu.map{padding:calc(var(--top) + 49px) var(--right) max(10px,var(--bottom)) var(--left);gap:6px}
+  #menu .choose,#menu.map .choose{width:min(100%,440px);padding:7px 8px 11px}
+  #menu #menuBody #modes{margin:0 0 5px}
+  #menu #menuBody .progress{margin-block:4px}
+  #menu #menuBody #target{margin-block:3px}
+  #menu #menuBody .backdrop{margin-top:4px}
+  #menu #menuBody .setting>*{margin-top:2px}
+  #menu #levels{gap:4px}
+  #menu #journey{min-height:72px;max-width:390px}
+  #menu.map .choose{flex-shrink:0;max-height:calc(100% - max(137px,24dvh))}
+  #menu #brand{width:clamp(96px,25dvh,230px);height:auto;aspect-ratio:444/212}
+  #menu.map #brand{width:clamp(90px,18dvh,194px);height:auto}
+  #arena #stats.sideQuest :is(#number,#earned){font-size:12px}
+}
+@media (max-width:380px){
+  #menu #modes i,#menu #theme i,#menu #pickBoost i{display:none}
+  #menu #target{gap:3px}
+  #menu #target .sep,#menu #target .spacer{display:none}
+  #menu #target #starGuide{margin-left:auto}
+  #menu #target #length{white-space:nowrap}
+  #menu #launch #play{font-size:clamp(15px,1.32rem,19px);letter-spacing:0}
+  #menu #launch #play.routeLink{font-size:13px}
+  #menu #launch #play .icon{width:12px}
+  #menu #goalMode button{min-width:36px}
+  #menu #worldNav{grid-template-columns:40px minmax(0,1fr) 40px}
+  #menu #prev,#menu #forward{width:40px}
+  #arena.onMission #stats{display:grid;grid-template-columns:1fr 2fr;justify-items:center;align-content:center;line-height:1.12;min-height:44px}
+  #arena.onMission #mission{grid-column:1/-1;grid-row:1;text-align:center}
+  #resultCard .targets .ratingChecks{grid-template-columns:1fr 1fr;gap:4px;font-size:12px}
+}
+@media (max-width:340px){
+  #arena.runningWaves #hud #stats{display:grid;grid-template-columns:1fr;gap:2px;height:auto;min-height:56px;justify-items:center;line-height:1.15}
+  #arena.runningWaves #stats #mission{grid-column:1;grid-row:1}
+}
+@media (max-width:310px){
+  #giftLabel{display:none}
+  #menu h1{transform:translateX(28px)}
+  #menu #menuBody #target{display:grid;grid-template-columns:1fr auto auto;gap:2px}
+  #menu #target #objective{grid-row:span 2}
+  #menu #target #starGuide{grid-column:2/4}
+  #menu #target .next{display:none}
+  #menu #launch:has(.scrollControl:not([hidden])) #play{font-size:12px}
+  #menu #menuBody #missionRow:has(#goalMode:not([hidden])){flex-wrap:wrap}
+  #menu #missionRow #target{width:100%;flex:auto}
+  #menu #missionRow #goalMode{width:100%}
+  #menu #launch #play{font-size:14px}
+  #menu #launch #play i{display:none}
+  #menu #launch #pickBoost{padding-inline:3px}
+  #menu .progress{gap:4px}
+  #menu #backdrop,#menu #soundOpen{padding-inline:4px}
+  #arena.onMission #stats #mission{overflow-wrap:anywhere;font-size:12px}
+  #arena.onMission #stats{min-height:56px}
+}
+@media (max-height:580px) and (min-aspect-ratio:6/5){
+  #menu,#menu.map{padding:var(--top) calc(var(--right) + 51px) var(--bottom) var(--left);gap:8px}
+  #menu.map{grid-template-columns:minmax(0,38%) minmax(0,380px);grid-template-rows:40% minmax(0,1fr)}
+  #menu .choose,#menu.map .choose{width:min(100%,380px);padding:6px 8px 10px}
+  #menu.map .choose{width:100%}
+  #menu #brand{width:clamp(86px,22vw,160px);height:auto;aspect-ratio:444/212}
+  #menu.map #brand{width:min(110px,18vw,31dvh);height:auto}
+  #menu.map #journey{width:100%;height:100%;max-height:205px;min-height:0}
+  #menu.map #journey .tile{width:clamp(40px,16%,52px)}
+  #menu #menuBody #modes{margin:0 0 4px}
+  #menu #menuBody .progress{margin-block:4px}
+  #menu #menuBody #target{margin-block:2px}
+  #menu #launch #play{font-size:16px;letter-spacing:0}
+  #menu #launch #play.routeLink{font-size:13px}
+  #menu #modes i,#menu #theme i,#menu #pickBoost i{display:none}
+  #menu #missionRow:has(#goalMode:not([hidden])){flex-wrap:wrap}
+  #menu #missionRow #target{flex:auto;width:100%}
+  #menu #missionRow #goalMode{width:100%}
+  #app:has(#pauseCard:not([hidden])) #tools{flex-direction:column}
+  #overlay:has(#pauseCard:not([hidden])){padding-top:var(--top);padding-right:calc(var(--right) + 52px)}
+  #overlay #pauseCard{width:min(480px,100%)}
+  #brief #briefGoal{font-size:17px}
+  #brief #briefBody #briefHow{font-size:13px}
+  #brief #continue{margin-top:5px}
+  #arena #hud{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:2px}
+  #arena #status{min-height:22px;padding:1px 0}
+  #arena #meter{height:3px}
+  #arena #quest,#arena #accuracy{min-height:16px;margin-block:0;font-size:12px}
+  #arena #questText,#arena #combo{font-size:12px}
+  #arena.onMission #stats #mission{font-size:13px}
+  #arena #hud #stats{font-size:13px}
+}
+@media (max-height:580px) and (min-aspect-ratio:6/5) and (min-width:550px){
+  #arena.onMission #hud{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr) 96px;align-items:center;gap:2px 6px}
+  #arena.onMission #hud #stats,#arena.onMission #hud #status{width:100%;min-width:0;margin:0}
+  #arena.onMission #hud #stats{display:grid;grid-template-columns:1fr 2fr;justify-items:center;align-content:center;gap:0;min-height:42px;height:auto;line-height:1.15;padding:2px}
+  #arena.onMission #stats #mission{grid-row:1;grid-column:1/-1}
+  #arena.onMission #hud #meter{grid-column:1/-1;width:100%}
+  #arena.onMission #hud #status{font-size:12px}
+}
+@media (max-height:320px) and (min-aspect-ratio:6/5){
+  #menu.map #brand{width:72px}
+  #menu.map #journey .tile:nth-child(2){top:29%}
+  #menu.map #journey .tile:nth-child(3){top:73%}
+  #menu.map #journey .tile:nth-child(4){top:43%}
+  #menu.map #journey .tile:nth-child(5){top:17%}
+}
+@media (max-width:380px),(max-width:680px) and (orientation:landscape){
+  #resultCard .targets .ratingChecks{grid-template-columns:1fr 1fr;gap:5px;font-size:12px}
+  #resultCard .targets .ratingChecks span:first-of-type{grid-column:1/-1}
+  #resultCard .targets .ratingChecks span:first-of-type b{display:inline;margin-left:.48em}
+  #resultCard .targets .ratingChecks strong{grid-column:1/-1}
+}
+@media (min-aspect-ratio:6/5) and (max-width:580px){
+  #app #leftTools #studioOpen{padding-inline:4px;max-width:84px;font-size:12px}
+  #menu.map #journey .tile:nth-child(1){left:15%;top:80%}
+  #menu.map #journey .tile:nth-child(2){left:30%;top:32%}
+  #menu.map #journey .tile:nth-child(3){left:50%;top:67%}
+  #menu.map #journey .tile:nth-child(4){left:69%;top:30%}
+  #menu.map #journey .tile:nth-child(5){left:85%;top:80%}
+  #menu.map #journey path{d:path("M15 80 Q15 32 30 32 C45 32 36 67 50 67 S56 30 69 30 Q85 30 85 80")}
+  #menu.map #brand{width:75px}
+  #menu:not(.map) #brand{max-width:105px}
+}
+
+@media (max-height:510px) and (orientation:portrait){
+  #menu.map{gap:2px}
+  #menu.map .choose{max-height:calc(100% - 112px)}
+  #menu.map #brand{width:74px}
+  #menu.map:has(#pickBoost:not([hidden])) #journey{min-height:68px}
+  #menu.map #journey .tile{max-width:42px}
+  #menu.map #journey .tile:first-child{top:65%}
+  #menu #menuBody #modes{margin-bottom:2px}
+  #menu #menuBody #target{margin-block:1px}
+  #menu #menuBody .progress{margin-block:2px}
+}
+@media (max-height:580px) and (min-aspect-ratio:6/5) and (max-width:700px){
+  #app #leftTools #winter:not(.seen){margin-right:0}
+  #app #leftTools #giftLabel{display:none}
+  #menu:not(.map) h1{width:max(140px,25%);flex:none}
+  #menu:not(.map) #brand{width:100%}
+  #menu #launch:has(.scrollControl:not([hidden])) #pickBoost{width:32%;max-width:32%}
+  #menu #launch:has(.scrollControl:not([hidden])) #play{font-size:12px}
+}

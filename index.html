@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#4ec4ff">
-  <title>Balloon Pop · Quiet Snow · Beta 3</title>
+  <title>Balloon Pop · Quiet Snow · Beta 4</title>
   <meta name="description" content="Pop balloons across five worlds, take on the daily challenge or relax in Zen. Play Balloon Pop in eight languages.">
-  <meta property="og:title" content="Balloon Pop · Quiet Snow / Тихий снег · Beta 3">
+  <meta property="og:title" content="Balloon Pop · Quiet Snow / Тихий снег · Beta 4">
   <meta property="og:image" content="https://likeohnomore.github.io/Balloon-Pop-Beta/docs/quiet-snow.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20fill%3D%22%23ed295e%22%20stroke%3D%22%2394264d%22%20stroke-width%3D%222%22%20d%3D%22M32%2054C19%2054%209%2039%209%2026a23%2023%200%200%201%2046%200C55%2040%2044%2054%2032%2054l5%207H27Z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20stroke%3D%22%23bce8ff%22%20stroke-width%3D%222%22%20d%3D%22M7%2022Q9%202%2032%202Q54%203%2057%2021Q56%2028%2050%2024Q46%2018%2042%2021Q37%2027%2031%2022Q25%2016%2021%2021Q13%2030%207%2022Z%22%2F%3E%3Cpath%20d%3D%22M16%2030l2%207%22%20stroke%3D%22%23fff%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E">
   <link rel="stylesheet" href="style.css">
@@ -171,77 +171,80 @@
     <div class="actions"><button id="older" class="secondary"></button><button id="newer" class="secondary"></button></div>
   </dialog>
   <section id="menu" hidden>
-    <h1><canvas id="brand" role="img" aria-label="Balloon Pop · Quiet Snow · Beta 3"></canvas></h1>
+    <h1><canvas id="brand" role="img" aria-label="Balloon Pop · Quiet Snow · Beta 4"></canvas></h1>
     <div id="journey" hidden>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M12 75 C23 84 19 39 31 44 S40 72 50 64 S59 29 69 34 S80 19 88 23" />
       </svg>
     </div>
     <div class="panel choose">
-      <div class="toggle" id="modes">
-        <button id="campaign"><i data-icon="flag"></i><span data-text="campaign"></span></button>
-        <button id="endless"><i data-icon="loop"></i><span data-text="endless"></span></button>
-        <button id="daily"></button><button id="zen" data-text="zen"></button>
-      </div>
-      <div id="extra" hidden></div>
-      <div id="tour">
-      <div id="worldNav">
-        <button id="prev" data-title="previous" data-icon="next"></button>
-        <div aria-live="polite">
-          <h3 id="worldNum"></h3>
-          <h2 id="worldName"></h2>
+      <div id="menuBody">
+        <div class="toggle" id="modes">
+          <button id="campaign"><i data-icon="flag"></i><span data-text="campaign"></span></button>
+          <button id="endless"><i data-icon="loop"></i><span data-text="endless"></span></button>
+          <button id="daily"></button><button id="zen" data-text="zen"></button>
         </div>
-        <button id="forward" data-title="forward" data-icon="next"></button>
-      </div>
-      <div class="progress">
-        <span class="medal"><i data-icon="star"></i><b id="total"></b></span>
-        <div class="progressTrack"><div id="fill"></div><i></i></div>
-        <span id="access"></span>
-      </div>
-      <div id="levels"></div>
-      <div id="missionRow">
-      <div id="goalMode" role="group" hidden>
-        <button id="starMode" aria-pressed="false">★</button>
-        <button id="diamondMode" aria-pressed="false">◆</button>
-      </div>
-      <button id="target" data-title="goals">
-        <span id="objective"></span><span class="spacer"></span>
-        <i data-icon="time"></i><span id="length"></span><strong id="starGuide"></strong><i data-icon="next"></i>
-      </button>
-      </div>
-      </div>
-      <div id="marathon" hidden>
-        <div class="trophy">
-          <i data-icon="cup"></i>
-          <div><h3 data-text="personal"></h3><b id="highScore"></b></div>
-        </div>
-        <div class="rules"><span><i data-icon="heart"></i><b data-text="three"></b></span>
-          <span><i data-icon="time"></i><b data-text="seconds"></b></span></div>
-        <p data-text="penalty"></p>
-        <button id="waveHelp"><span data-text="eventsTitle"></span><i data-icon="next"></i></button>
-      </div>
-      <div class="choices">
-        <div class="setting">
-          <h3 data-text="theme"></h3>
-          <div class="toggle" id="theme">
-            <button data-theme="modern"><i data-icon="modern"></i><span data-text="modern"></span></button>
-            <button data-theme="retro"><i data-icon="retro"></i><span data-text="retro"></span></button>
+        <div id="extra" hidden></div>
+        <div id="tour">
+        <div id="worldNav">
+          <button id="prev" data-title="previous" data-icon="next"></button>
+          <div aria-live="polite">
+            <h3 id="worldNum"></h3>
+            <h2 id="worldName"></h2>
           </div>
-          <button id="languageOpen" aria-haspopup="dialog" aria-controls="languagePanel">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>
-            </svg>
-            <span id="languageCode"></span>
-          </button>
+          <button id="forward" data-title="forward" data-icon="next"></button>
         </div>
-      </div>
-      <div class="backdrop">
-        <button id="backdrop" aria-haspopup="dialog" aria-controls="scenes">
-          <span id="backdropName"></span><span aria-hidden="true">›</span>
+        <div class="progress">
+          <span class="medal"><i data-icon="star"></i><b id="total"></b></span>
+          <div class="progressTrack"><div id="fill"></div><i></i></div>
+          <span id="access"></span>
+        </div>
+        <div id="levels"></div>
+        <div id="missionRow">
+        <div id="goalMode" role="group" hidden>
+          <button id="starMode" aria-pressed="false">★</button>
+          <button id="diamondMode" aria-pressed="false">◆</button>
+        </div>
+        <button id="target" data-title="goals">
+          <span id="objective"></span><span class="spacer"></span>
+          <i data-icon="time"></i><span id="length"></span><strong id="starGuide"></strong><i data-icon="next"></i>
         </button>
-        <button id="soundOpen"></button>
+        </div>
+        </div>
+        <div id="marathon" hidden>
+          <div class="trophy">
+            <i data-icon="cup"></i>
+            <div><h3 data-text="personal"></h3><b id="highScore"></b></div>
+          </div>
+          <div class="rules"><span><i data-icon="heart"></i><b data-text="three"></b></span>
+            <span><i data-icon="time"></i><b data-text="seconds"></b></span></div>
+          <p data-text="penalty"></p>
+          <button id="waveHelp"><span data-text="eventsTitle"></span><i data-icon="next"></i></button>
+        </div>
+        <div class="choices">
+          <div class="setting">
+            <h3 data-text="theme"></h3>
+            <div class="toggle" id="theme">
+              <button data-theme="modern"><i data-icon="modern"></i><span data-text="modern"></span></button>
+              <button data-theme="retro"><i data-icon="retro"></i><span data-text="retro"></span></button>
+            </div>
+            <button id="languageOpen" aria-haspopup="dialog" aria-controls="languagePanel">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>
+              </svg>
+              <span id="languageCode"></span>
+            </button>
+          </div>
+        </div>
+        <div class="backdrop">
+          <button id="backdrop" aria-haspopup="dialog" aria-controls="scenes">
+            <span id="backdropName"></span><span aria-hidden="true">›</span>
+          </button>
+          <button id="soundOpen"></button>
+        </div>
       </div>
       <div id="launch">
+        <button id="menuScroll" class="scrollControl" aria-controls="menuBody" data-title="showSettings" data-icon="next" hidden></button>
         <button id="pickBoost" class="boostChip" aria-haspopup="dialog" hidden></button>
         <button class="primary" id="play"></button>
       </div>
@@ -273,10 +276,15 @@
   <dialog id="brief" class="panel dialog" aria-labelledby="briefGoal" aria-describedby="briefInfo briefHow">
     <h3 id="briefInfo"></h3>
     <h2 id="briefGoal"></h2>
-    <p id="briefHow"></p>
-    <div id="goalLadder" hidden></div>
-    <canvas id="example" width="720" height="264" aria-hidden="true"></canvas>
-    <button class="primary" id="continue" autofocus></button>
+    <div id="briefBody">
+      <p id="briefHow"></p>
+      <div id="goalLadder" hidden></div>
+      <canvas id="example" width="720" height="264" aria-hidden="true"></canvas>
+    </div>
+    <div id="briefActions">
+      <button id="briefScroll" class="scrollControl" aria-controls="briefBody" data-title="showDetails" data-icon="next" hidden></button>
+      <button class="primary" id="continue" autofocus></button>
+    </div>
   </dialog>
   <dialog id="boostPicker" class="panel dialog" aria-labelledby="boostTitle" aria-describedby="boostRule">
     <h2 id="boostTitle" tabindex="-1" autofocus></h2>
@@ -360,11 +368,16 @@
       <button class="primary" id="ok" data-text="done"></button>
     </section>
     <section class="panel dialog" id="pauseCard" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
-      <h3 id="pausedLevel"></h3>
-      <h2 data-text="pause" id="pauseTitle"></h2><p id="pauseTip"></p>
-      <button id="tryPause" class="tryMove" hidden></button>
-      <div class="targets"></div>
-      <button id="resume" class="primary"><i data-icon="play"></i><span data-text="resume"></span></button>
+      <div id="pauseBody">
+        <h3 id="pausedLevel"></h3>
+        <h2 data-text="pause" id="pauseTitle"></h2><p id="pauseTip"></p>
+        <button id="tryPause" class="tryMove" hidden></button>
+        <div class="targets"></div>
+      </div>
+      <div id="pauseActions">
+        <button id="pauseScroll" class="scrollControl" aria-controls="pauseBody" data-title="showDetails" data-icon="next" hidden></button>
+        <button id="resume" class="primary"><i data-icon="play"></i><span data-text="resume"></span></button>
+      </div>
       <div class="actions">
         <button id="restart" class="secondary"><i data-icon="retry"></i><span></span></button>
         <button id="leave" class="secondary" data-text="home"></button>

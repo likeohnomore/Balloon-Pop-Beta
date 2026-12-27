@@ -646,7 +646,7 @@
     const el=$(id);
     if(!el||!el.getClientRects().length)return;
     el.focus({preventScroll:true});
-    const panel=el.closest('.dialog,.choose');
+    const panel=el.closest('#menuBody,.dialog,.choose');
     if(panel){
       const box=el.getBoundingClientRect(),clip=panel.getBoundingClientRect();
       if(box.top<clip.top||box.bottom>clip.bottom)el.scrollIntoView({block:'nearest'});
@@ -679,7 +679,11 @@
     }
     if(next==='game'){focusOn('field');return;}
     $(next+'Card').scrollTop=0;
-    if(next==='pause')focusOn('resume');
+    if(next==='pause'){
+      $('pauseBody').scrollTop=0;
+      refreshPauseScroll();
+      focusOn('resume');
+    }
     if(next==='help')focusOn($('helpGoals').hidden?'ballsTab':'goalsTab');
   }
   function screen(next) {
@@ -709,7 +713,10 @@
     show('winter',page==='menu'&&offerGift());
     show('music',page==='menu'||page==='pause');
     show('help',page==='menu'&&!extra); show('pause',page==='game');
-    if (page==='menu') renderMenu();
+    if (page==='menu') {
+      renderMenu();
+      if(previous!=='help')$('menuBody').scrollTop=0;
+    }
     if (page==='result'){boostChips();paintPrize();}
     if (page==='game' || page==='pause') hud();
     muteIcon();
@@ -1272,7 +1279,9 @@
       stopExample?.();
       startRound();
     };
+    $('briefBody').scrollTop=0;
     brief.showModal();
+    refreshBriefScroll();
     stopExample=examples.example($('example'),scene,retro(),retro()?0:progress.choice('material'),t,winterScene());
   }
   brief.addEventListener('close',()=>{
@@ -1603,6 +1612,29 @@
     title($('pickBoost'),t.ui.stock);
     if($('storageNote').dataset.key)notifyStorage($('storageNote').dataset.key);
   }
+  // A swipe and an explicit, keyboard-accessible control use the same pane.
+  function scrollControl(id,down,up){
+    const button=$(id+'Scroll'),pane=$(id+'Body');
+    function update(){
+      const remaining=pane.scrollHeight-pane.clientHeight;
+      const atEnd=pane.scrollTop>=remaining-2;
+      button.hidden=remaining<=2;
+      pane.classList.toggle('moreBelow',!button.hidden&&!atEnd);
+      pane.classList.toggle('moreAbove',!button.hidden&&atEnd);
+      button.classList.toggle('up',atEnd);
+      title(button,t[atEnd?up:down]);
+    }
+    button.onclick=()=>{
+      pane.scrollTop=button.classList.contains('up')?0:pane.scrollHeight;
+      update();
+    };
+    pane.addEventListener('scroll',update,{passive:true});
+    // Showing a button may resize the pane. Defer that write past the observer cycle.
+    const observer=new ResizeObserver(()=>requestAnimationFrame(update));
+    observer.observe(pane);
+    for(const child of pane.children)observer.observe(child);
+    return update;
+  }
   function languagePicker(){
     const grid=$('languageList');
     grid.replaceChildren();
@@ -1621,6 +1653,7 @@
           try{history.replaceState(history.state,'',url);}catch{}
         }
         applyLanguage(language(code));
+        refreshMenuScroll();
         renderMenu();
         muteIcon();
         $('languagePanel').close();
@@ -1637,6 +1670,9 @@
   all('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);});
   applyLanguage(language(new URLSearchParams(location.search).get('lang'),preferred,
     platform.lang,...(navigator.languages || []),navigator.language));
+  const refreshMenuScroll=scrollControl('menu','showSettings','backModes');
+  const refreshPauseScroll=scrollControl('pause','showDetails','backTop');
+  const refreshBriefScroll=scrollControl('brief','showDetails','backTop');
   $('languageOpen').onclick=languagePicker;
   $('languageClose').onclick=()=>$('languagePanel').close();
   progress = new Progress(platform, notifyStorage);

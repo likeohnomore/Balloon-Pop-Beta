@@ -1,19 +1,19 @@
 <p align="center">
-  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/"><img src="docs/quiet-snow.png" width="100%" alt="Balloon Pop · Quiet Snow · Beta 3"></a>
+  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/"><img src="docs/quiet-snow.png" width="100%" alt="Balloon Pop · Quiet Snow · Beta 4"></a>
 </p>
 
 <h3 align="center">
   <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/">▶ Play in browser</a> &nbsp;·&nbsp;
-  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.3/Balloon-Pop-Beta-3.html">↓ Download Beta 3</a> &nbsp;·&nbsp;
-  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/tag/v1.0.0-beta.3">Beta 3 notes</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.4/Balloon-Pop-Beta-4.html">↓ Download Beta 4</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/tag/v1.0.0-beta.4">Beta 4 notes</a> &nbsp;·&nbsp;
   <a href="README.ru.md">По-русски</a>
 </h3>
 
-## Beta 3 · Language and layout
+## Beta 4 · Playing on a phone
 
-Beta 3 brings clearer tips in all eight languages. See how to keep a streak going, when a power-up kicks in and how many points you need for the next star. In the daily challenge, you can see your score and how it compares with your best at a glance. Larger labels and better spacing make results easier to read on small screens.
+On small screens, **Play** stays in view while you choose a mode. Before each round, you can see your goal and the **Continue** button right away. When space is tight, tap the down arrow or swipe up to reach the settings or read the rest of a tip. Tap the up arrow to return to the top.
 
-**What if you pop three regular balloons with one tap?** That’s one hit towards a streak. If the goal is to pop a set number of balloons, all three count.
+A more compact scoreboard leaves more room for balloons in landscape. Balloons are bigger on short screens, and neighboring levels are easier to select on the map. Sound controls stay clear of the pause text. Retry, rewards and menu buttons are larger too.
 
 ## Choose your language
 
@@ -58,7 +58,7 @@ You can earn **all five stars in one run**. Most rounds finish as soon as you re
 ## Play the beta
 
 - **Online** · [Open the game](https://likeohnomore.github.io/Balloon-Pop-Beta/) and use a mouse or a touchscreen. No account needed.
-- **Offline** · [Download the Beta 3 HTML file](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.3/Balloon-Pop-Beta-3.html) (32.3 MiB) and open it in a desktop browser. Art, music and sound effects are included.
+- **Offline** · [Download the Beta 4 HTML file](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.4/Balloon-Pop-Beta-4.html) (32.3 MiB) and open it in a desktop browser. Art, music and sound effects are included.
 - **Saves** · Progress stays in this browser on this device. The website and the downloaded file have separate saves. Clearing site data removes local progress.
 - **Boosts** · The campaign is playable without them. The shop simulates purchases and ads. No money changes hands and no real ads play.
 
@@ -69,13 +69,14 @@ You can earn **all five stars in one run**. Most rounds finish as soon as you re
 
 To preview a language, append `?lang=fr` to the game URL. Supported codes are `ru`, `en`, `fr`, `es`, `pt`, `zh`, `ja` and `ko`. The game checks the link, saved choice, platform and browser preferences in that order, then falls back to English. The offline build includes all [dictionaries](src/locales). Run `node --test tests/localization.cjs` to check translations for missing entries and placeholders.
 
-Open `index.html` in a browser or serve the repository root with a static web server. To rebuild the offline edition, run this command from the root with Node.js installed.
+Open `index.html` in a browser or serve the repository root with a static web server. With Node.js installed, run the tests and build the offline edition from the repository root.
 
 ```sh
+node --test tests/*.cjs
 node build.cjs
 ```
 
-The build produces `dist/Balloon-Pop-Beta-3.html` and refreshes `local-audio.js` for direct file access. It uses only built-in Node.js modules.
+The build produces `dist/Balloon-Pop-Beta-4.html` and refreshes `local-audio.js` for direct file access. It uses only built-in Node.js modules.
 
 </details>
 

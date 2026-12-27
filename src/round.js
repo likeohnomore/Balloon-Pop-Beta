@@ -13,7 +13,8 @@ BalloonPop.Round = (() => {
   const stages=Object.freeze([5,10,20,35,50,100,150]);
   const PULSE_TIMES=[4,18,37,52];
   const FINAL=9, H=720, clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
-  // Та же геометрия используется для отрисовки и проверки попадания.
+  // Geometry is shared by drawing, hit testing and checkpoint validation.
+  const MAX_WIDTH=3600, MAX_SCALE=3.5, MIN_GOLD_DIAMETER=36;
   const roofs=[[0,.18,.79],[.81,.19,.73]];
   const counters=['pops','gold','ice','chain','bonus','frozen','neon','gust','slowPop'];
   class Round {
@@ -183,7 +184,8 @@ BalloonPop.Round = (() => {
     }
     resize(width,height) {
       if(width<=0 || height<=0) return;
-      const w=clamp(width*H/height,220,2400),scale=clamp(465/height,1,2.4);
+      const w=clamp(width*H/height,220,MAX_WIDTH);
+      const scale=clamp(MIN_GOLD_DIAMETER*H/(50*height),1,MAX_SCALE);
       const k=w/this.w, ratio=scale/this.scale;
       for(const b of this.balls){
         b.r*=ratio;
@@ -586,7 +588,7 @@ BalloonPop.Round = (() => {
          !Number.isSafeInteger(s.wave)||s.wave<0||!Number.isSafeInteger(s.recordTarget)||s.recordTarget<0||
          (s.wave?s.level!==0:!canOpen(s.level))||!Number.isInteger(s.misses)||s.misses<0||s.misses>=5||
          !Array.isArray(s.speeds)||s.speeds.length>20||s.speeds.some(k=>![0,1,2,3].includes(k))||
-         s.h!==H||s.w<220||s.w>2400||s.scale<1||s.scale>2.4||
+         s.h!==H||s.w<220||s.w>MAX_WIDTH||s.scale<1||s.scale>MAX_SCALE||
          s.time<0||(s.time===0&&s.pendingTime!==true)||s.time>(s.wave?Flow.duration:levels[s.level].duration)||![0,1,2,3,4,5].includes(s.lives)||s.score<0||!Number.isSafeInteger(s.score)||(!s.wave&&s.score>50000)||
          !Array.isArray(s.balls)||s.balls.length>100||
          !Array.isArray(s.bag)||s.bag.length>12||!s.bag.every(v=>Object.prototype.hasOwnProperty.call(points,v))||
@@ -625,7 +627,7 @@ BalloonPop.Round = (() => {
       // In revisions 06–08 an unspent boost could be armed in a checkpoint.
       // Keep paid rescues, but ask again before using any remaining stock.
       if(!game.boostPaid)game.boost='';
-      const valid=(o,keys)=>o&&keys.every(k=>Number.isFinite(o[k]))&&o.r>0&&o.r<100;
+      const valid=(o,keys)=>o&&keys.every(k=>Number.isFinite(o[k]))&&o.r>0&&o.r<Math.max(100,35*s.scale);
       if(!s.balls.every(b=>valid(b,['x','y','r','vy','amp','phase','base','bend','dir'])&&Flow.tracks.includes(b.route)&&
          (!b.pull||['x','y','left'].every(k=>Number.isFinite(b.pull[k])))&&typeof b.shell==='boolean'&&Object.prototype.hasOwnProperty.call(points,b.type)&&typeof b.color==='string'))return null;
       return game;
