@@ -1,19 +1,19 @@
 <p align="center">
-  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/"><img src="docs/quiet-snow.png" width="100%" alt="Balloon Pop · Quiet Snow · Beta 2"></a>
+  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/"><img src="docs/quiet-snow.png" width="100%" alt="Balloon Pop · Quiet Snow · Beta 3"></a>
 </p>
 
 <h3 align="center">
   <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/">▶ Play in browser</a> &nbsp;·&nbsp;
-  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.2/Balloon-Pop-Beta-2.html">↓ Download Beta 2</a> &nbsp;·&nbsp;
-  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/tag/v1.0.0-beta.2">Beta 2 notes</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.3/Balloon-Pop-Beta-3.html">↓ Download Beta 3</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/tag/v1.0.0-beta.3">Beta 3 notes</a> &nbsp;·&nbsp;
   <a href="README.ru.md">По-русски</a>
 </h3>
 
 ## Beta 3 · Language and layout
 
-Beta 3 clarifies streaks, power-ups and star requirements in all eight languages. Messages now account for the number of points, balloons or hits left. Daily challenges reserve space for your score and personal best. Small screens get larger labels, cleaner wrapping and more space between results columns.
+Beta 3 brings clearer tips in all eight languages. See how to keep a streak going, when a power-up kicks in and how many points you need for the next star. In the daily challenge, you can see your score and how it compares with your best at a glance. Larger labels and better spacing make results easier to read on small screens.
 
-To play Beta 3 from this branch, open `index.html`, or run `node build.cjs` and open `dist/Balloon-Pop-Beta-3.html`. The published release links refer to Beta 2.
+**What if you pop three regular balloons with one tap?** That’s one hit towards a streak. If the goal is to pop a set number of balloons, all three count.
 
 ## Choose your language
 
@@ -58,7 +58,7 @@ You can earn **all five stars in one run**. Most rounds finish as soon as you re
 ## Play the beta
 
 - **Online** · [Open the game](https://likeohnomore.github.io/Balloon-Pop-Beta/) and use a mouse or a touchscreen. No account needed.
-- **Offline** · [Download the Beta 2 HTML file](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.2/Balloon-Pop-Beta-2.html) (about 32 MiB) and open it in a desktop browser. Art, music and sound effects are included.
+- **Offline** · [Download the Beta 3 HTML file](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.3/Balloon-Pop-Beta-3.html) (32.3 MiB) and open it in a desktop browser. Art, music and sound effects are included.
 - **Saves** · Progress stays in this browser on this device. The website and the downloaded file have separate saves. Clearing site data removes local progress.
 - **Boosts** · The campaign is playable without them. The shop simulates purchases and ads. No money changes hands and no real ads play.
 

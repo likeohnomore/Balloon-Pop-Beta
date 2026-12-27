@@ -1,19 +1,19 @@
 <p align="center">
-  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/"><img src="docs/tihiy-sneg.png" width="100%" alt="Balloon Pop · Тихий снег · Бета 2"></a>
+  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/"><img src="docs/tihiy-sneg.png" width="100%" alt="Balloon Pop · Тихий снег · Бета 3"></a>
 </p>
 
 <h3 align="center">
   <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/">▶ Играть в браузере</a> &nbsp;·&nbsp;
-  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.2/Balloon-Pop-Beta-2.html">↓ Скачать Бету 2</a> &nbsp;·&nbsp;
-  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/tag/v1.0.0-beta.2">О Бете 2</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.3/Balloon-Pop-Beta-3.html">↓ Скачать Бету 3</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/tag/v1.0.0-beta.3">О Бете 3</a> &nbsp;·&nbsp;
   <a href="README.md">English</a>
 </h3>
 
 ## Бета 3 · Тексты и интерфейс
 
-В Бете 3 уточнили правила серий, бонусов и получения звёзд на всех восьми языках. Подсказки учитывают число оставшихся очков, шаров и попаданий. В ежедневных испытаниях у счёта и сравнения с рекордом теперь есть отдельное место. На узких экранах увеличили мелкие подписи, улучшили переносы и разделили столбцы итогов.
+В Бете 3 мы уточнили подсказки на всех восьми языках. Теперь проще понять, как продлить серию, когда сработает бонус и сколько очков осталось до следующей звезды. В испытании дня счёт и сравнение с рекордом видны одновременно. На небольших экранах стало легче читать подписи и сравнивать результаты.
 
-Чтобы запустить Бету 3 из этой ветки, откройте `index.html` или выполните `node build.cjs` и откройте `dist/Balloon-Pop-Beta-3.html`. Ссылки на опубликованный релиз ведут к Бете 2.
+**Что засчитает игра, если от одного нажатия лопнут три обычных шара?** В задании на серию вы получите одно попадание. В задании на количество шаров в зачёт пойдут все три.
 
 ## Выбор языка
 
@@ -58,7 +58,7 @@
 ## Как играть в бету
 
 - **В браузере** · [Откройте игру](https://likeohnomore.github.io/Balloon-Pop-Beta/) и играйте мышью или касаниями. Регистрация не нужна.
-- **Без интернета** · [Скачайте HTML-файл Беты 2](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.2/Balloon-Pop-Beta-2.html) (около 32 МиБ) и откройте его в браузере на компьютере. Внутри уже есть графика, музыка и звуковые эффекты.
+- **Без интернета** · [Скачайте HTML-файл Беты 3](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.3/Balloon-Pop-Beta-3.html) (32,3 МиБ) и откройте его в браузере на компьютере. Внутри уже есть графика, музыка и звуковые эффекты.
 - **Сохранения** · Прогресс хранится в браузере на этом устройстве. У сайта и скачанного файла разные сохранения. Если очистить данные сайта, прогресс пропадёт.
 - **Бусты** · Кампанию можно пройти без них. Покупки и просмотр рекламы в магазине работают в деморежиме, без списаний и реальных рекламных роликов.
 
