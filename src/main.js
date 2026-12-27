@@ -45,8 +45,8 @@
   const config=()=>levels[selected];
   const examples=BalloonPop.Briefing;
   const diamondMode=i=>progress.count(i)===5&&progress.load('.goal.'+i)!=='stars';
-  const objective=(i,saved=diamondMode(i)?5:0)=>examples.campaign(levels[i],saved,en());
-  const worldName=w=>worlds[w][t.lang];
+  const objective=(i,saved=diamondMode(i)?5:0)=>examples.campaign(levels[i],saved,t);
+  const worldName=w=>t.worlds[w];
   let progress, t, round, selected = 0, page = 'loading', ready = false;
   let playing = false, last = 0, lastSavedSecond = 0, frame = 0, lastHud = '';
   const retro = () => progress.data.theme === 'retro';
@@ -127,6 +127,7 @@
     $('mute').innerHTML = icon(muted?'mute':'sound');
   }
   function notifyStorage(key) {
+    $('storageNote').dataset.key=key||'';
     $('storageNote').textContent = key ? t[key] : '';
     show('storageNote', Boolean(key));
   }
@@ -156,8 +157,7 @@
     if (page==='help'&&!$('helpBalls').hidden)drawBallGuide();
   }
   const shop=BalloonPop.Workshop;
-  const en=()=>Number(t.lang==='en');
-  const album=()=>shop.items(progress,en());
+  const album=()=>shop.items(progress,t);
   const sample=new Scenery($('sampleSky'),$('sampleFx'));
   let tab=0,world=0,previewFrame=0;
   function equip(){
@@ -182,9 +182,9 @@
     if(!retro()&&!Art.reduced&&$('studio').open&&tab<2)previewFrame=requestAnimationFrame(preview);
   }
   function display(){
-    const lang=en(),count=shop.count(progress);
-    const tabs=lang?['Material','Pop','Worlds','Mastery']:['Материал','Хлопок','Миры','Мастерство'];
-    $('studioTitle').textContent=(lang?'Workshop':'Мастерская')+' · '+progress.total+' ★';
+    const count=shop.count(progress);
+    const tabs=t.shop.tabs;
+    $('studioTitle').textContent=t.shop.title+' · '+progress.total+' ★';
     $('studioClose').setAttribute('aria-label',t.close);
     $('tabs').innerHTML=tabs.map((name,i)=>'<button data-tab="'+i+'" aria-pressed="'+(i===tab)+'">'+name+'</button>').join('');
     show('newRewards',page==='result'&&tab===3&&$('newRewards').childElementCount>0);
@@ -194,30 +194,28 @@
     const card=(id,name,hint,on,enabled)=>'<button data-id="'+id+'" aria-pressed="'+on+'" '+(enabled?'':'disabled')+'><b>'+name+'</b><small>'+hint+'</small></button>';
     if(tab<2){
       const key=tab?'effect':'material';
-      const names=(tab?shop.effects:shop.materials)[lang].split(' ');
+      const names=(tab?t.shop.pops:t.shop.materials).slice();
       const base=names.length;
       for(const prize of Winter.chapters)if(prize.key===key&&shop.allowed(progress,key,prize.id))
-        names.push(prize.prize[lang]);
-      caption=
-        (lang?'Badges · ':'Значки · ')+count+'/'+album().length;
+        names.push(t.winter[prize.index].prize);
+      caption=t.shop.badges+' · '+count+'/'+album().length;
       html=names.map((name,i)=>{
         const ok=shop.allowed(progress,key,i),on=progress.choice(key)===i;
-        const hint=on?(lang?'✓ Equipped':'✓ Выбрано'):i>=base?winterTitle():ok?(lang?'Select':'Выбрать'):(lang?'Earn ':'Ещё ')+(shop.costs[key][i]-count)+(lang?' badges':examples.form(shop.costs[key][i]-count,' значок',' значка',' значков'));
+        const hint=on?t.ui.wearing:i>=base?winterTitle():ok?t.shop.select:t.plural(t.shop.earn,shop.costs[key][i]-count);
         return card(i,name,hint,on,ok);
       }).join('');
     }else if(tab===2){
       const stars=progress.worldStars(world);
-      const landmarks=lang?['Windmill','Sailboat','Airship','Lodge','Big top']:['Мельница','Парусник','Дирижабль','Шале','Шатёр'];
-      const options=lang?['Original',world<3?'Birds':'Stars',landmarks[world],'Kites','Twilight','Lights']:
-        ['Исходный',world<3?'Птицы':'Звёзды',landmarks[world],'Змеи','Сумерки','Огоньки'];
+      const {views,landmarks}=t.shop;
+      const options=[views[0],views[world<3?1:2],landmarks[world],...views.slice(3)];
       caption='<button data-step="-1">◀</button>'+worldName(world)+' · '+stars+'/25 ★<button data-step="1">▶</button>';
-      html=card(-1,lang?'Auto':'Авто',options[Math.floor(stars/5)],progress.data.views[world]===-1,true)+
+      html=card(-1,t.shop.auto,options[Math.floor(stars/5)],progress.data.views[world]===-1,true)+
         options.map((name,i)=>card(i,name,i*5+' ★',progress.data.views[world]===i,stars>=i*5)).join('');
     }else{
-      caption=(lang?'Badges · ':'Значки · ')+count+'/'+album().length;
+      caption=t.shop.badges+' · '+count+'/'+album().length;
       html=album().map(a=>'<div class="'+(a.open?'done':'')+'">'+medal(a.id)+'<b>'+(a.open?'✓ ':'')+a.name+'</b><small>'+a.hint+'</small></div>').join('');
     }
-    if(retro()&&tab<2)caption=local('Выбор для мультяшного режима','Selected for Cartoon mode');
+    if(retro()&&tab<2)caption=t.ui.cartoonOnly;
     $('caption').innerHTML=caption;
     grid.innerHTML=html;
     if(tab===3&&retro())BalloonPop.Badges.paint(grid);
@@ -279,12 +277,12 @@
     if(!prizeOffer||button.hidden)return;
     const {key,id,name}=prizeOffer,material=key==='material';
     button.disabled=progress.choice(key)===id;
-    const action=button.disabled?local('Выбрано','Equipped'):retro()?local('Для мультяшного режима','For Cartoon mode'):
-      material?local('Применить','Equip'):local('Применить эффект','Equip effect');
+    const action=button.disabled?t.ui.equipped:retro()?t.ui.forCartoon:
+      material?t.ui.equip:t.ui.equipEffect;
     const label=document.createElement('span');
     label.textContent=action+' · '+name;
     button.replaceChildren(label);
-    title(button,label.textContent+' · '+(material?local('Материал','Material'):local('Хлопок','Pop effect')));
+    title(button,label.textContent+' · '+(material?t.shop.tabs[0]:t.ui.popEffect));
     if(material&&!retro()){
       const ball=document.createElement('canvas');
       ball.setAttribute('aria-hidden','true');
@@ -295,21 +293,21 @@
   function refreshPrizeButtons(){
     for(const button of all('#newRewards .rewardUse')){
       button.disabled=progress.choice(button.dataset.equip)===Number(button.dataset.item);
-      button.textContent=button.disabled?local('✓ Выбрано','✓ Equipped'):local('Применить','Equip');
+      button.textContent=button.disabled?t.ui.wearing:t.ui.equip;
     }
   }
   function rewards(previous,total){
     let offer=null;
     const old=previous.filter(a=>a.open).length;
     const fresh=album().filter((a,i)=>a.open&&!previous[i].open);
-    const prizes=fresh.map(a=>[local('Значок','Badge'),a.name]);
-    if(refilled())prizes.push([boostName(''),local('По 1 заряду каждого вида','1 of each boost')]);
+    const prizes=fresh.map(a=>[t.ui.badge,a.name]);
+    if(refilled())prizes.push([boostName(''),t.ui.oneEach]);
     if(!$('diamondResult').hidden&&$('diamondResult').dataset.fresh==='true')
       prizes.unshift([t.level+' '+round.config.id,$('diamondResult').textContent]);
     for(const key of ['material','effect']){
-      const names=(key==='material'?shop.materials:shop.effects)[en()].split(' ');
+      const names=key==='material'?t.shop.materials:t.shop.pops;
       shop.costs[key].forEach((cost,i)=>{if(old<cost&&old+fresh.length>=cost){
-        prizes.push([key==='material'?local('Материал','Material'):local('Хлопок','Pop effect'),names[i],{key,id:i}]);
+        prizes.push([key==='material'?t.shop.tabs[0]:t.ui.popEffect,names[i],{key,id:i}]);
         offer??={key,id:i,name:names[i],cost};
       }});
     }
@@ -318,12 +316,12 @@
     prizeOffer=null;
     const now=progress.worldStars(round.config.world);
     if(Math.floor((now-progress.total+total)/5)<Math.floor(now/5))
-      prizes.push([local('Новый пейзаж','New scenery'),worldName(round.config.world)]);
+      prizes.push([t.ui.scenery,worldName(round.config.world)]);
     const list=$('newRewards');
     list.replaceChildren();
     if(prizes.length){
       const head=document.createElement('h3');
-      head.textContent=local('За этот раунд','This round');
+      head.textContent=t.ui.thisRound;
       list.append(head);
       for(const [type,name,prize] of prizes){
         const row=document.createElement('div'),label=document.createElement('b');
@@ -349,25 +347,24 @@
     }else if(offer&&!retro()){
       const reason=document.createElement('b');
       reason.className='prizeReason';
-      reason.textContent=offer.name+local(' · за ',' · ')+offer.cost+
-        (en()?' badges':examples.form(offer.cost,' значок',' значка',' значков'));
+      reason.textContent=offer.name+' · '+t.plural(t.shop.badgeCount,offer.cost);
       button.replaceChildren(reason);
     }else button.replaceChildren();
     const detail=document.createElement('span');
-    detail.textContent=prizes.length?local('Все награды','All rewards')+' · '+prizes.length+' ›':local('Мастерская ›','Workshop ›');
+    detail.textContent=prizes.length?t.ui.rewards+' · '+prizes.length+' ›':t.ui.drawer;
     button.append(detail);
     return !!fresh.length;
   }
   const modes=BalloonPop.Modes, Winter=BalloonPop.Winter;
   const winterOpen=()=>Winter.active(modes.today());
   const winterTier=()=>Winter.level(progress.data.winter);
-  const winterTitle=()=>local('Ёлка желаний','Wishing Tree');
+  const winterTitle=()=>t.ui.tree;
   const winterCount=Winter.chapters.length;
   const mayDecorate=()=>winterOpen()||winterTier()===winterCount;
   const polarZen=()=>extra==='zen'&&calm.polar&&winterTier()>=3;
   const winterScene=()=>!retro()&&(winterFocus!=null||extra==='winter'||polarZen()||decorated);
   const offerGift=()=>retro()?winterOpen():mayDecorate();
-  const zenName=()=>polarZen()?Winter.chapters[2].prize[en()]:worldName(calm.world);
+  const zenName=()=>polarZen()?t.winter[2].prize:worldName(calm.world);
   let winterStyle=0,chapter=0,winterFocus=null,decorated=false,winterMusic=true,winterVolume=45,previousMode=null;
   function syncHoliday(){
     const active=ready&&winterScene()&&!progress.data.muted&&!document.hidden&&!locks.size&&
@@ -376,8 +373,7 @@
   }
   let extra='',chosen=null,archivePage=0,dailyClock=0;
   const dayNumber=()=>chosen??modes.today();
-  const dayName=d=>modes.format(d,t.lang);
-  const local=(ru,eng)=>en()?eng:ru;
+  const dayName=d=>modes.format(d,t.locale);
   const best=d=>Number(progress.load('.day.'+d))||0;
   let calm={world:0,speed:1,hide:false};
   function renderExtra(){
@@ -385,11 +381,11 @@
     if(!mayDecorate())decorated=false;
     show('winter',offerGift()&&page==='menu');
     const season=winterOpen();
-    title($('winter'),season?(retro()?local('Зимние задания','Winter quests'):local('Зимняя тема и задания','Winter theme and quests'))+
-      ' · '+winterTier()+'/'+winterCount:local('Зимняя тема','Winter theme'));
-    $('giftLabel').innerHTML=local('Зима','Winter')+'<span> · </span>'+winterCount+local(' заданий',' quests');
+    title($('winter'),season?(retro()?t.ui.winterQuests:t.ui.themeQuests)+
+      ' · '+winterTier()+'/'+winterCount:t.ui.winterTheme);
+    $('giftLabel').innerHTML=t.ui.gift.replace('{n}',winterCount).replace(' · ','<span> · </span>');
     $('winter').classList.toggle('seen',!season||!!progress.load('.giftSeen'));
-    $('daily').textContent=local('Испытание дня','Daily challenge');
+    $('daily').textContent=t.ui.daily;
     $('daily').setAttribute('aria-pressed',String(daily));
     $('zen').setAttribute('aria-pressed',String(extra==='zen'));
     $('menu').classList.toggle('zen',extra==='zen');
@@ -398,18 +394,18 @@
     const el=$('extra');
     if(daily){
       const d=dayNumber(),q=modes.challenge(d);
-      el.innerHTML='<h3>'+dayName(d)+' · 45 '+t.sec+'</h3><h2>'+q[t.lang]+'</h2><p>'+
-        (en()?q.description:q.info)+'</p><b>'+local('Цель','Goal')+' '+q.goal+' · '+t.best+' '+best(d)+'</b>'+
-        '<div class="actions"><button id="today" class="secondary">'+local('Сегодня','Today')+
-        '</button><button id="history" class="secondary">'+local('Архив','Archive')+'</button></div>';
+      el.innerHTML='<h3>'+dayName(d)+' · 45 '+t.sec+'</h3><h2>'+t.daily[q.kind][0]+'</h2><p>'+
+        t.daily[q.kind][1]+'</p><b>'+t.ui.goal+' '+q.goal+' · '+t.best+' '+best(d)+'</b>'+
+        '<div class="actions"><button id="today" class="secondary">'+t.ui.today+
+        '</button><button id="history" class="secondary">'+t.ui.archive+'</button></div>';
       $('today').onclick=()=>{chosen=null;select(selected);focusOn('today');};
       $('history').onclick=openArchive;
     }else{
-      el.innerHTML='<h2>Zen</h2><p>'+local('Без бомб, очков и таймера.','No bombs, score or timer.')+
-        '<span> '+local('Лопайте шары в своём ритме.','Pop at your own pace.')+'</span></p>'+
+      el.innerHTML='<h2>'+t.zen+'</h2><p>'+t.ui.zenRules+
+        '<span> '+t.ui.zenPace+'</span></p>'+
         '<div id="zenNav"><button id="zenPrev">◀</button><b>'+zenName()+'</b><button id="zenNext">▶</button></div>'+
-        '<div class="toggle">'+(en()?['Slow','Gentle','Brisk']:['Медленно','Плавно','Бодро']).map((v,i)=>'<button data-speed="'+i+'" aria-pressed="'+(i===calm.speed)+'">'+v+'</button>').join('')+
-        '</div><label><input id="quiet" type="checkbox" '+(calm.hide?'checked':'')+'>'+local('Скрыть кнопки · пауза вверху справа','Hide buttons · tap top right to pause')+'</label>';
+        '<div class="toggle">'+t.speeds.map((v,i)=>'<button data-speed="'+i+'" aria-pressed="'+(i===calm.speed)+'">'+v+'</button>').join('')+
+        '</div><label><input id="quiet" type="checkbox" '+(calm.hide?'checked':'')+'>'+t.ui.hideButtons+'</label>';
       title($('zenPrev'),t.previous);title($('zenNext'),t.forward);
       $('zenPrev').onclick=()=>changeZen(-1);$('zenNext').onclick=()=>changeZen(1);
       all('[data-speed]').forEach(b=>b.onclick=()=>{
@@ -428,37 +424,37 @@
     saveZen();select(selected);syncHoliday();focusOn(n<0?'zenPrev':'zenNext');
   }
   function holidayPanel(){
-    const lang=en(),tier=winterTier(),q=Winter.chapters[chapter];
+    const tier=winterTier(),q=Winter.chapters[chapter];
     const box=$('holidayPanel');
-    $('holidayTitle').textContent=retro()?local('Зимние задания','Winter quests'):local('Зимний праздник','Winter holidays');
+    $('holidayTitle').textContent=retro()?t.ui.winterQuests:t.ui.holiday;
     show('holidayToggle',!retro());show('holidayMusic',!retro());
     show('snowMix',!retro()&&winterMusic);
-    $('snowMix').querySelector('label').textContent=local('Громкость','Volume');
+    $('snowMix').querySelector('label').textContent=t.ui.volume;
     $('snowLevel').value=winterVolume;
     $('snowValue').value=winterVolume+'%';
-    $('holidayToggle').querySelector('span').textContent=local('Зима во всей игре','Winter throughout the game');
-    $('holidayMusic').querySelector('span').textContent=local('Музыка «Тихий снег»','Music · Quiet Snow')+
-      (!progress.data.music||progress.data.muted?local(' · звук выключен',' · muted'):'');
+    $('holidayToggle').querySelector('span').textContent=t.ui.winterAll;
+    $('holidayMusic').querySelector('span').textContent=t.ui.snowMusic+
+      (!progress.data.music||progress.data.muted?t.ui.muted:'');
     $('holidayToggle').setAttribute('aria-checked',String(decorated));
     $('holidayMusic').setAttribute('aria-checked',String(winterMusic));
-    title($('holidayMusic'),local('Включать «Тихий снег» вместо обычной музыки зимой','Use Quiet Snow instead of the usual music in winter'));
+    title($('holidayMusic'),t.ui.snowTip);
     show('seasonQuest',winterOpen());
     if(!winterOpen())return;
-    box.querySelector('h3').textContent=local('Задания','Quests')+' · '+tier+'/'+winterCount;
-    box.querySelector('#seasonHead span').textContent=local('По 14 января','Through 14 Jan');
+    box.querySelector('h3').textContent=t.ui.quests+' · '+tier+'/'+winterCount;
+    box.querySelector('#seasonHead span').textContent=t.ui.through;
     $('parcels').innerHTML=Winter.chapters.map((item,i)=>
       '<button data-stage="'+i+'" aria-pressed="'+(chapter===i)+'" aria-label="'+
-        (i+1)+' · '+item.name[lang]+(i<tier?' ✓':'')+'" '+(i>tier?'disabled':'')+'>'+
+        (i+1)+' · '+t.winter[i].name+(i<tier?' ✓':'')+'" '+(i>tier?'disabled':'')+'>'+
         (i<tier?'✓':i>tier?icon('lock'):i+1)+'</button>').join('');
-    $('seasonName').textContent=(chapter+1)+'. '+q.name[lang]+'  ·  45 '+t.sec;
+    $('seasonName').textContent=(chapter+1)+'. '+t.winter[q.index].name+'  ·  45 '+t.sec;
     if(progress.data.winter[chapter])$('seasonName').textContent+='  ·  '+progress.data.winter[chapter]+'/'+q.goal;
-    $('winterGoal').textContent=q.hint[lang];
-    const next=Winter.chapters.slice(chapter).find(item=>item.prize);
-    const label=next.where[lang]+' · '+next.prize[lang];
-    $('winterPrize').textContent=(q.prize?(tier>chapter?'✓ ':local('Награда · ','Reward · ')):
-      local('После этапа ','After stage ')+(Winter.chapters.indexOf(next)+1)+' · ')+label;
-    $('seasonPlay').textContent=(tier>chapter?local('Повторить задание ','Replay quest '):local('Начать задание ','Start quest '))+(chapter+1);
-    title($('seasonPlay'),$('seasonPlay').textContent+' · '+q.hint[lang]);
+    $('winterGoal').textContent=t.winter[q.index].hint;
+    const next=t.winter.slice(chapter).find(item=>item.prize);
+    const label=next.where+' · '+next.prize;
+    $('winterPrize').textContent=(t.winter[q.index].prize?(tier>chapter?'✓ ':t.ui.reward):
+      t.ui.afterStage+(t.winter.indexOf(next)+1)+' · ')+label;
+    $('seasonPlay').textContent=(tier>chapter?t.ui.replayQuest:t.ui.startQuest)+(chapter+1);
+    title($('seasonPlay'),$('seasonPlay').textContent+' · '+t.winter[q.index].hint);
     Art.sample($('seasonBall'),q.ball,retro());
   }
   function focusWinter(i){
@@ -524,10 +520,10 @@
     if(!winterOpen()||!Winter.chapters[i]||i>winterTier())return home();
     if(!confirmed){
       focusWinter(i);
-      const q=Winter.chapters[i],lang=en();
-      const how=q.hint[lang];
-      return showBrief(Winter.groups[lang][Math.floor(i/3)]+' · '+(i+1)+' · 45 '+t.sec,
-        {goal:q.name[lang],how,scene:examples.winter[i]},()=>startWinter(i,true));
+      const q=Winter.chapters[i];
+      const how=t.winter[q.index].hint;
+      return showBrief(t.groups[Math.floor(i/3)]+' · '+(i+1)+' · 45 '+t.sec,
+        {goal:t.winter[q.index].name,how,scene:examples.winter[i]},()=>startWinter(i,true));
     }
     if(extra!=='winter')previousMode={extra,continuous};
     extra='winter';continuous=false;chapter=i;winterFocus=null;
@@ -538,25 +534,25 @@
   }
   function finishWinter(){
     progress.store(null,'.winterRound');
-    const {won,winter:q,gathered,chapter:i}=round,lang=en();
+    const {won,winter:q,gathered,chapter:i}=round;
     const fresh=progress.finishWinter(i,gathered);
     for(const id of ['worldRoute','resultStars','rewards','next'])show(id,false);
     const open=winterOpen(),last=i===Winter.chapters.length-1;
-    $('resultLevel').textContent=Winter.groups[lang][Math.floor(i/3)]+' · '+q.name[lang];
-    $('resultTitle').textContent=won?(last?local('Ёлка зажглась!','The tree is lit!'):local('Этап пройден!','Stage clear!')):
+    $('resultLevel').textContent=t.groups[Math.floor(i/3)]+' · '+t.winter[q.index].name;
+    $('resultTitle').textContent=won?(last?t.ui.treeLit:t.ui.stageClear):
       (round.lives?t.out:t.lost);
     $('resultScore').textContent=(i===5?t.comboBest+' · ':'')+gathered+' / '+q.goal;
-    $('summary').textContent=!won?q.hint[lang]:last?
-      local('Зима теперь доступна круглый год','Winter is now available all year')+
-        (retro()?local(' в мультяшном режиме',' in Cartoon mode'):''):q.prize?
-      (fresh?local('Открыто · ','Unlocked · '):'✓ ')+q.where[lang]+' «'+q.prize[lang]+'»':
-      local('Дальше · ','Next · ')+Winter.chapters[i+1].name[lang];
+    $('summary').textContent=!won?t.winter[q.index].hint:last?
+      t.ui.allYear+
+        (retro()?t.ui.inCartoon:''):t.winter[q.index].prize?
+      (fresh?t.ui.unlocked:'✓ ')+t.winter[q.index].where+' «'+t.winter[q.index].prize+'»':
+      t.ui.next+t.winter[i+1].name;
     targets('result',0);
     show('equipPrize',won&&!!q.key);
-    if(won&&q.key)prizeOffer={key:q.key,id:q.id,name:q.prize[lang]};
+    if(won&&q.key)prizeOffer={key:q.key,id:q.id,name:t.winter[q.index].prize};
     show('seasonReward',won&&(i===2||last&&!retro()));
     if(i===2){
-      $('seasonReward').textContent=local('В Zen · Полярная ночь','Zen · Polar night');
+      $('seasonReward').textContent=t.zen+' · '+t.winter[2].prize;
       $('seasonReward').onclick=()=>{
         previousMode=null;extra='zen';continuous=false;
         calm.world=3;calm.polar=true;saveZen();
@@ -565,7 +561,7 @@
     }else if(last&&won){
       show('treeCard',true);
       show('back',retro()||!decorated);
-      $('seasonReward').textContent=decorated?local('В зимнее меню','Winter menu'):local('Включить зиму во всей игре','Enable winter everywhere');
+      $('seasonReward').textContent=decorated?t.ui.winterMenu:t.ui.enableWinter;
       $('seasonReward').onclick=()=>{
         decorated=true;progress.store(true,'.festive');home();
       };
@@ -573,7 +569,7 @@
     show('winterNext',won&&open);
     $('winterNext').className=last&&!retro()?'secondary':'primary';
     $('seasonReward').className=last?'primary':'secondary';
-    $('winterNext').textContent=last?local('Все задания','All quests'):local('К этапу ','Stage ')+(i+2);
+    $('winterNext').textContent=last?t.ui.allQuests:t.ui.nextStage+(i+2);
     $('winterNext').onclick=()=>{
       if(!last)return startWinter(i+1);
       home();openWinter(i);
@@ -592,7 +588,7 @@
   function openArchive(){
     archivePage=Math.max(0,Math.floor((modes.today()-dayNumber())/7));
     const input=$('pickDay'),iso=d=>new Date(d*86400000).toISOString().slice(0,10);
-    $('jump').firstElementChild.textContent=local('Выбрать дату','Pick a date');
+    $('jump').firstElementChild.textContent=t.ui.pickDate;
     input.min=iso(modes.first);input.max=iso(modes.today());input.value=iso(dayNumber());
     input.onchange=()=>{
       if(input.value&&input.validity.valid){
@@ -604,14 +600,14 @@
   }
   function listDays(){
     const now=modes.today(),start=now-archivePage*7;
-    $('archiveTitle').textContent=local('Архив испытаний','Challenge archive');
+    $('archiveTitle').textContent=t.ui.archiveTitle;
     $('archiveClose').setAttribute('aria-label',t.close);
-    $('older').textContent=local('Раньше','Older');$('newer').textContent=local('Позже','Newer');
+    $('older').textContent=t.ui.older;$('newer').textContent=t.ui.newer;
     $('older').disabled=start-7<modes.first;$('newer').disabled=archivePage===0;
     $('days').innerHTML='';
     for(let d=start;d>=Math.max(modes.first,start-6);d--){
       const q=modes.challenge(d),b=document.createElement('button'),score=best(d);
-      b.innerHTML='<span>'+dayName(d)+'<b>'+q[t.lang]+'</b></span><strong>'+(score>=q.goal?'✓ ':'')+score+' / '+q.goal+'</strong>';
+      b.innerHTML='<span>'+dayName(d)+'<b>'+t.daily[q.kind][0]+'</b></span><strong>'+(score>=q.goal?'✓ ':'')+score+' / '+q.goal+'</strong>';
       b.setAttribute('aria-pressed',String(d===dayNumber()));
       b.onclick=()=>chooseDay(d);
       $('days').append(b);
@@ -621,8 +617,8 @@
   function startExtra(day=dayNumber(),confirmed=false){
     if(extra==='daily'&&!confirmed){
       const q=modes.challenge(day);
-      return showBrief(q[t.lang]+' · 45 '+t.sec,{goal:t.missions.score[1].replace('{n}',q.goal),
-        how:en()?q.description:q.info,scene:examples.daily[q.kind]},()=>startExtra(day,true));
+      return showBrief(t.daily[q.kind][0]+' · 45 '+t.sec,{goal:t.missions.score[1].replace('{n}',t.number(q.goal)),
+        how:t.daily[q.kind][1],scene:examples.daily[q.kind]},()=>startExtra(day,true));
     }
     dailyClock=0;
     equip();music.reset();lastHud='';
@@ -636,8 +632,8 @@
     if(score>record)progress.store(score,'.day.'+q.day);
     show('equipPrize',false);show('worldRoute',false);
     show('resultStars',false);show('rewards',false);show('next',false);
-    $('resultLevel').textContent=dayName(q.day)+' · '+q[t.lang];
-    $('resultTitle').textContent=score>=q.goal?local('Испытание пройдено!','Challenge complete!'):local('Попытка завершена','Round over');
+    $('resultLevel').textContent=dayName(q.day)+' · '+t.daily[q.kind][0];
+    $('resultTitle').textContent=score>=q.goal?t.ui.complete:t.ui.roundOver;
     $('resultScore').textContent=score+' / '+q.goal;
     $('summary').textContent=(score>record?t.record:t.best)+' · '+Math.max(score,record)+
       (record>score&&score>=q.goal?' · '+recordGap(score,record):'');
@@ -732,7 +728,7 @@
   }
   function renderMenu(){
     boostChips();
-    $('studioOpen').textContent=en()?'Workshop':'Мастерская';
+    $('studioOpen').textContent=t.shop.title;
     renderExtra();
     show('help',!extra&&page==='menu');
     $('campaign').setAttribute('aria-pressed',String(!continuous&&!extra));
@@ -748,6 +744,7 @@
     showBackdrop();
     const cfg=config(),w=cfg.world;
     const starCount=progress.worldStars(w),route=progress.route(selected);
+    $('play').classList.toggle('routeLink',!!route&&!extra&&!continuous);
     const diamonds=progress.data.trials.filter(c=>c.done).length;
     $('worldNum').textContent=t.world+' '+(w+1)+' / 5'+
       (retro()||!diamonds&&!levels.some((_,i)=>progress.count(i)===5)?'':'　◆ '+diamonds+'/25');
@@ -756,7 +753,7 @@
     $('fill').style.width=starCount*4+'%';
     document.querySelector('.progressTrack i').hidden=w===worlds.length-1;
     $('access').textContent=route?.remaining?
-      t.world+' '+(route.world+1)+local(' · ещё ',' · need ')+route.remaining+' ★':
+      t.world+' '+(route.world+1)+t.ui.need+route.remaining+' ★':
       w===4?t.star+' '+progress.total+' / 125':starCount>=gate?t.unlocked:t.unlock;
     title($('total').parentElement,t.star+' '+starCount+'/25');
     all('.tile').forEach((el,k)=>{
@@ -769,22 +766,22 @@
       el.setAttribute('aria-pressed',String(i===selected));
       el.classList.toggle('locked',locked);
       el.innerHTML='<b>'+(k+1)+'</b>'+(locked?icon('lock'):'')+'<span class="rating">'+rating(count)+'</span>';
-      title(el,t.level+' '+levels[i].id+' · '+(locked?local('Закрыт · ','Locked · '):'')+objective(i).goal+' · '+t.star+' '+count+'/5'+
-        (done?local(' · Бонус выполнен',' · Bonus complete'):count===5?local(' · Задание открыто',' · Challenge unlocked'):''));
+      title(el,t.level+' '+levels[i].id+' · '+(locked?t.ui.locked:'')+objective(i).goal+' · '+t.star+' '+count+'/5'+
+        (done?t.ui.bonusDone:count===5?t.ui.bonusReady:''));
     });
     all('[data-theme]').forEach(el => el.setAttribute('aria-pressed',String(theme===el.dataset.theme)));
     const aim=objective(selected),unlocked=aim.diamond;
     const canChoose=progress.count(selected)===5;
     show('goalMode',canChoose);
     if(canChoose){
-      $('goalMode').setAttribute('aria-label',local('Выбор задания','Choose goal'));
-      title($('starMode'),local('Обычный уровень','Regular level')+' · '+objective(selected,0).map);
+      $('goalMode').setAttribute('aria-label',t.ui.chooseGoal);
+      title($('starMode'),t.ui.regular+' · '+objective(selected,0).map);
       title($('diamondMode'),objective(selected,5).goal);
       $('starMode').setAttribute('aria-pressed',String(!unlocked));
       $('diamondMode').setAttribute('aria-pressed',String(unlocked));
     }
     $('objective').textContent=aim.map;
-    $('starGuide').textContent=canChoose?local('Правила','Rules'):local('Как получить ★','How to earn ★');
+    $('starGuide').textContent=canChoose?t.ui.rules:t.ui.earnStars;
     title($('target'),$('starGuide').textContent+' · '+t.goals+' · '+cfg.id+' · '+aim.goal);
     $('length').textContent=cfg.duration+' '+t.sec;
     if(extra){
@@ -793,13 +790,13 @@
       title($('play'),t.play+' · '+$(extra).textContent);return;
     }
     if(!continuous&&route){
-      const action=local('К уровню ','Go to level ')+levels[route.to].id;
+      const action=t.ui.goLevel+levels[route.to].id;
       if(!route.remaining)$('access').textContent=t.openAfter(levels[route.to].id);
       $('play').innerHTML=icon('next')+'<span>'+action+'</span>';
       title($('play'),action+' · '+$('access').textContent);
       return;
     }
-    const action=!continuous&&unlocked&&!progress.data.trials[selected].done?local('К заданию ◆','Play for ◆'):t.play;
+    const action=!continuous&&unlocked&&!progress.data.trials[selected].done?t.ui.playDiamond:t.play;
     $('play').innerHTML=icon('play')+'<span>'+action+'</span>';
     title($('play'),action+' · '+(continuous?t.run:t.level+' '+cfg.id));
   }
@@ -814,13 +811,13 @@
       motion.enter($('journey'),step*14,0,260);
     }
   }
-  const ratingText=()=>local('4 ★ до 3 ошибок · 5 ★ без ошибок','4 ★ up to 3 errors · 5 ★ no errors');
+  const ratingText=()=>t.ui.rating;
   const errorRule=task=>task==='gold'?
-    local('Ошибка — череп (−1 ♥) или обычный шар.','Skull (−1 ♥) or regular hit = 1 error.'):
-    local('Ошибка — только череп (−1 ♥).','Only skulls count as errors (−1 ♥).');
+    t.ui.goldErrors:
+    t.ui.skullErrors;
   function violations(g){
-    return local('Черепа ','Skulls ')+g.bombHits+
-      (g.precision?' · '+local('Обычные шары ','Regular hits ')+g.wrongHits:'');
+    return t.ui.skullCount+g.bombHits+
+      (g.precision?' · '+t.ui.regularHits+g.wrongHits:'');
   }
   function ratingDetails(g){
     const limit=Math.max(g.rating,g.initialStars)>=4?5:4,goal=g.config.goals[limit-1];
@@ -831,13 +828,13 @@
     const cell=(label,actual,need,ok)=>'<span class="'+(ok?'met':'short')+'">'+label+
       '<b>'+actual+(need?' / '+need:'')+(ok?' ✓':' ×')+'</b></span>';
     const final=g.config.task==='survive';
-    const checks='<div class="ratingChecks"><strong>'+local('Для ','For ')+limit+' ★'+'</strong>'+
-      cell(local('Цель','Target'),Math.min(achieved,goal),goal,achieved>=goal)+
-      cell(g.allowance?local('Ошибки ★','Errors ★'):g.precision?local('Ошибки','Errors'):local('Черепа','Skulls'),g.ratingErrors,allowed,g.ratingErrors<=allowed)+
-      cell(final?local('Выжить','Survive'):local('Жизни','Lives'),g.lives,0,g.lives>0)+'</div>';
-    const status=g.rescued?local('♥ Спасение · максимум 3 ★','♥ Rescued · 3 ★ maximum'):
-      g.overtime?local('+5 секунд · ','+5 seconds · ')+g.keptStars+' → '+g.rating+' ★':
-      g.allowance?local('−5 ошибок · ','−5 errors · ')+g.mistakes+' → '+g.ratingErrors:'';
+    const checks='<div class="ratingChecks"><strong>'+t.ui.forStars+limit+' ★'+'</strong>'+
+      cell(t.ui.goal,Math.min(achieved,goal),goal,achieved>=goal)+
+      cell(g.allowance?t.ui.starErrors:g.precision?t.ui.errors:t.ui.skulls,g.ratingErrors,allowed,g.ratingErrors<=allowed)+
+      cell(final?t.ui.survive:t.lives,g.lives,0,g.lives>0)+'</div>';
+    const status=g.rescued?t.ui.rescueLimit:
+      g.overtime?t.ui.extraSeconds+g.keptStars+' → '+g.rating+' ★':
+      g.allowance?t.ui.discount+g.mistakes+' → '+g.ratingErrors:'';
     return (g.rescued?'':checks)+(status?'<strong class="boostStatus">'+status+'</strong>':'')+
       (g.mistakes&&(g.precision||g.allowance||g.rescued)?'<small class="resultAccuracy">'+violations(g)+'</small>':'');
   }
@@ -846,7 +843,7 @@
     element.hidden=!!round?.zen;
     if(round?.winter&&id==='pause'){
       const g=round;
-      element.textContent=(g.chapter===5?local('Сейчас ','Now ')+g.streak+' / '+g.winter.goal+' · '+t.comboBest+' '+g.gathered:
+      element.textContent=(g.chapter===5?t.ui.now+g.streak+' / '+g.winter.goal+' · '+t.comboBest+' '+g.gathered:
         g.gathered+' / '+g.winter.goal)+' · '+Math.ceil(g.time)+' '+t.sec;return;
     }
     if(round?.daily&&id==='pause'){
@@ -856,9 +853,9 @@
       const g=round;
       const boxes=ids=>'<div class="runStats">'+ids.map(([key,value])=>'<span>'+key+'<b>'+value+'</b></span>').join('')+'</div>';
       const stats=id==='help'?null:g.campaign&&g.ratingRules?
-        (g.challenge?[[t.lives,g.lives],[t.time,Math.ceil(g.elapsed)+' '+t.sec],[local('Черепа','Skulls'),g.bombHits]]:null):
-        g.winter?[[local('Время','Time'),g.elapsed.toFixed(1).replace('.',en()?'.':',')+' '+t.sec],
-          [g.chapter===5?t.comboBest:local('В зачёт','Counted'),g.gathered],[t.lives,g.lives]]:
+        (g.challenge?[[t.lives,g.lives],[t.time,Math.ceil(g.elapsed)+' '+t.sec],[t.ui.skulls,g.bombHits]]:null):
+        g.winter?[[t.time,t.decimal(g.elapsed)+' '+t.sec],
+          [g.chapter===5?t.comboBest:t.ui.counted,g.gathered],[t.lives,g.lives]]:
         [continuous?[t.wave,g.wave]:[t.totalPops,g.counters.pops],[t.comboBest,g.counters.chain],[t.bestBurst,g.bestBurst]];
       element.innerHTML=id==='help'?'<div class="eventList">'+
         Flow.events.map((key,n)=>'<span><b>'+(n+1)*5+'</b> '+t.events[key]+'</span>').join('')+'</div>':
@@ -874,10 +871,10 @@
       const stats=[first,[t.time,Math.ceil(g.time)+' '+t.sec],[t.lives,g.lives]];
       const task=g.config.task,goal=g.normalGoal?g.target:nextThreshold(g),done=c&&c.best>=c.goal;
       const current=c?'◆ '+extraLabel(c.kind)+' · '+(done?'✓ '+c.best:c.now)+' / '+c.goal:
-        !g.ratingRules?local('Прежние правила','Previous rules'):
+        !g.ratingRules?t.ui.legacy:
         t.missions[task][0]+' · '+(g.manual?g.combo:g.value)+(goal?' / '+goal:' ✓');
       const note=!g.ratingRules?'':c?t.keep:
-        errorRule(task)+'<br>'+(g.mistakes?violations(g)+' · '+local('до ','up to ')+g.starLimit+' ★':finishLine(g));
+        errorRule(task)+'<br>'+(g.mistakes?violations(g)+' · '+t.ui.upTo+g.starLimit+' ★':finishLine(g));
       element.innerHTML='<div class="runStats">'+stats.map(([k,n])=>'<span>'+k+'<b>'+n+'</b></span>').join('')+
         '</div><div class="currentGoal">'+current+'</div><small>'+note+'</small>';
       return;
@@ -885,26 +882,23 @@
     const aim=objective(i);
     if(aim.diamond){
       element.innerHTML='<h3>'+aim.goal+'</h3><p>'+aim.how+'</p><div class="ratingHelp">'+diamondNote(i)+'</div>'+
-        '<small class="diamondHelp">'+local('На карте сохранено 5 ★','Saved on the map · 5 ★')+
-        (progress.data.trials[i].done?local(' · ◆ получен',' · ◆ earned'):'')+'</small>';
+        '<small class="diamondHelp">'+t.ui.savedStars+
+        (progress.data.trials[i].done?t.ui.earnedDiamond:'')+'</small>';
       return;
     }
     const bonus='<div class="ratingHelp">'+ratingHelp(i)+'</div><small class="diamondHelp">'+
-      (progress.count(i)===5?local('5 ★ сохранены · задание ◆ доступно','5 ★ saved · ◆ available'):
-        local('◆ Задание откроется после 5 ★','◆ Finish with 5 ★ to unlock'))+'</small>';
+      (progress.count(i)===5?t.ui.diamondReady:
+        t.ui.diamondLocked)+'</small>';
     element.innerHTML='<h3>'+aim.goal+'</h3><p>'+aim.tip+'</p><div class="goals">'+
       levels[i].goals.map((goal,j)=>'<div><span>'+icon('star',progress.count(i)>j?'':'off')+'×'+(j+1)+'</span><b>'+goal+'</b></div>').join('')+'</div>'+
       '<small>'+t.best+' · '+progress.best(i)+'</small>'+bonus;
   }
   function diamondNote(i){
     const c=levels[i];
-    if(c.task==='gold')return local('Пропуски безопасны. Нажатие мимо ★ обрывает серию ◆. Череп ещё и отнимает жизнь.',
-      'Skips are safe. Tapping anything except ★ breaks the ◆ streak. A skull also costs a life.');
-    if(c.extra[0]==='clean')return local('Пропуски безопасны. Промах или череп обрывает серию ◆. Каскад даёт один шаг.',
-      'Skips are safe. A miss or skull breaks the ◆ streak. A cascade counts once.')+
-      (c.cold?local(' Снятие брони не даёт шага.',' Cracking armor alone gives no hit.'):'');
-    return local('Выполните цель ◆ и сохраните хотя бы одну жизнь до конца. Звёзды на карте сохранятся.',
-      'Reach the diamond goal and keep a life until the end. Your map stars are safe.');
+    if(c.task==='gold')return t.ui.goldRule;
+    if(c.extra[0]==='clean')return t.ui.cleanRule+
+      (c.cold?t.ui.armorRule:'');
+    return t.ui.diamondRule;
   }
   function drawBallGuide(){
     all('[data-ball]').forEach(el=>Art.sample(el,el.dataset.ball,retro(),retro()?0:field.skin));
@@ -912,8 +906,8 @@
   function offerLesson(id,task){
     const armor=task==='frozen';
     show(id,armor||task==='chain');
-    $(id).textContent=armor?local('Попробовать разбить броню','Try breaking armor'):
-      local('Потренировать серию','Practice a streak');
+    $(id).textContent=armor?t.ui.tryArmor:
+      t.ui.practice;
   }
   // A tiny, untimed example uses real hits and cascades in an isolated round.
   // It never replaces the live round, touches its RNG or writes any progress.
@@ -923,10 +917,10 @@
     const box=$('lessonBalloons'),text=$('lessonText');
     const balloons=types.map((type,i)=>demo.ball(type,100+i*100,300));
     demo.balls=balloons.slice();
-    $('lessonMode').textContent=local('Пример · без таймера и наград','Practice · no timer or rewards');
-    $('lessonTitle').textContent=armor?local('Снимите броню','Break the armor'):local('Два хлопка подряд','Two pops in a row');
-    text.textContent=armor?local('Дважды нажмите на щит или взорвите шар в центре.','Tap a shield twice or set off the blast in the middle.'):
-      local('Лопните два шара. Пропустите бомбу между ними.','Pop both balloons. Skip the bomb between them.');
+    $('lessonMode').textContent=t.ui.practiceMode;
+    $('lessonTitle').textContent=armor?t.ui.breakArmor:t.ui.twoPops;
+    text.textContent=armor?t.ui.armorLesson:
+      t.ui.skipBomb;
     box.replaceChildren();
     if(!$('lesson').open)$('lesson').showModal();
     const buttons=balloons.map((b,i)=>{
@@ -937,14 +931,14 @@
         const done=armor?demo.value===2:demo.combo===2||!!demo.bombHits;
         if(armor){
           text.textContent=b.type==='pulse'?
-            local('Взрыв лопнул шары прямо в броне.','The blast popped the balloons through their armor.'):
-            demo.balls.includes(b)?local('Броня треснула. Нажмите на этот же шар ещё раз.','Armor cracked. Tap the same balloon again.'):
-            done?local('Готово! Взрыв тоже может разбить оба щита.','Well done! A blast can break both shields too.'):
-            local('Шар лопнул! Теперь попробуйте взрыв в центре.','One popped! Now try the blast in the middle.');
+            t.ui.blastSuccess:
+            demo.balls.includes(b)?t.ui.cracked:
+            done?t.ui.wellDone:
+            t.ui.firstArmor;
         }else text.textContent=demo.bombHits?
-          local('Череп отнимет жизнь и даст ошибку. Промах по пустому месту только обрывает серию.','A skull costs a life and counts as an error. An empty tap only resets the streak.'):
-          done?local('Серия из двух! Каскад от одного нажатия дал бы только один шаг.','Two in a row! A cascade from one tap adds just one step.'):
-          local('Один хлопок! Пропустите бомбу и лопните второй шар.','One pop! Skip the bomb and pop the other balloon.');
+          t.ui.bombLesson:
+          done?t.ui.streakSuccess:
+          t.ui.onePop;
         paint(done);
         if(done)$('lessonReset').focus({preventScroll:true});
         else if(el.disabled)buttons.find((e,n)=>!e.disabled&&types[n]!=='bomb')?.focus({preventScroll:true});
@@ -957,8 +951,8 @@
         const b=balloons[i],hit=!demo.balls.includes(b),canvas=el.firstChild;
         el.disabled=done||hit;
         canvas.hidden=hit;
-        const label=b.type==='frozen'?(b.shell?local('Щит','Shield'):local('Ещё раз','Tap again')):
-          b.type==='normal'?local('Шар','Balloon'):t[b.type];
+        const label=b.type==='frozen'?(b.shell?t.ui.shield:t.ui.again):
+          b.type==='normal'?t.ui.balloon:t[b.type];
         el.lastChild.textContent=hit?(b.type==='bomb'?'×':'✓'):label;
         if(!hit)Art.sample(canvas,b.type,retro(),retro()?0:field.skin,0,.32,b.shell);
       });
@@ -979,14 +973,14 @@
   }
   function help(event){
     helpOrigin=event.currentTarget.id;
-    $('goalsTab').textContent=continuous?local('Волны','Waves'):t.level+' '+config().id;
-    $('ballsTab').textContent=local('Шары','Balloons');
+    $('goalsTab').textContent=continuous?t.ui.waves:t.level+' '+config().id;
+    $('ballsTab').textContent=t.ui.balloons;
     $('method').textContent=continuous?t.runIntro:t.tapHelp;
     const task=config().task,starsOnly=!continuous&&task==='gold',aim=objective(selected);
     offerLesson('tryHelp',!continuous&&!aim.diamond&&task);
     if(!continuous)$('method').textContent=aim.tip;
     $('feature').textContent=continuous?t.runHelp:aim.diamond?diamondNote(selected):errorRule(task)+' '+safeActions(task);
-    $('tip').textContent=continuous?t.runTip:aim.diamond?local('В испытаниях ◆ бусты отключены.','Boosts are off for ◆ challenges.'):t.tip;
+    $('tip').textContent=continuous?t.runTip:aim.diamond?t.ui.noBoosts:t.tip;
     const labels={normal:'+10',gold:'+50',ice:'+20 · '+t.effects.ice,
       frozen:'+25 · '+t.effects.frozen,neon:'+30',bomb:t.minus,
       bolt:'+50 · '+t.effects.bolt,heart:'+20 · '+t.effects.heart,vortex:'+20 · '+t.effects.vortex,rocket:'+30 · '+t.effects.rocket,rainbow:'+30 · '+t.effects.rainbow,pulse:'+30 · '+t.effects.pulse};
@@ -996,11 +990,11 @@
         if(type==='bomb')continue;
         labels[type]=t.effects[type]||'';
       }
-      if(!aim.diamond&&task==='neon')labels.neon=local('Ромб в центре','Diamond inside');
+      if(!aim.diamond&&task==='neon')labels.neon=t.ui.diamondInside;
     }
-    if(!continuous&&!aim.diamond)labels.bomb=local('−1 ♥ · 1 ошибка','−1 ♥ · 1 error');
+    if(!continuous&&!aim.diamond)labels.bomb=t.ui.penalty;
     if(starsOnly){
-      labels.normal=aim.diamond?local('Сброс серии','Streak reset'):local('1 ошибка','1 error');
+      labels.normal=aim.diamond?t.ui.reset:t.ui.error;
       labels.gold='+1';
     }
     $('types').innerHTML=Object.entries(labels).filter(([type])=>!starsOnly||['gold','bomb','normal'].includes(type)).map(([type,label])=>
@@ -1012,25 +1006,21 @@
   }
 
   function extraLabel(kind){
-    if(kind==='clean')return local('Серия','Streak');
-    if(kind==='pops')return local('Шары','Balloons');
-    return local('Очки','Points');
+    if(kind==='clean')return t.missions.chain[0];
+    if(kind==='pops')return t.ui.balloons;
+    return t.missions.score[0];
   }
   function safeActions(task){
-    const safe=local('Нажатия по пустому месту и улетевшие шары не добавляют ошибок.',
-      'Empty taps and escaped balloons do not count as errors.');
-    if(task==='chain')return safe+local(' Начните серию заново. Лучшая серия сохранится.',
-      ' Start a new streak. Your best streak is kept.');
-    if(task==='survive')return safe+local(' Промах или пропущенный шар без черепа сбросит множитель.',
-      ' A miss or a non-skull balloon escaping resets the multiplier.');
+    const safe=t.ui.safe;
+    if(task==='chain')return safe+t.ui.restartStreak;
+    if(task==='survive')return safe+t.ui.resetMulti;
     return safe;
   }
   function ratingHelp(i){
     const {task}=levels[i];
     return '<b>'+ratingText()+'</b>'+errorRule(task)+' '+safeActions(task)+
-      '<br>'+(task==='survive'?local('Сохраните жизнь до конца таймера.','Stay alive until time runs out.'):
-        local('Полная цель завершает раунд. Когда время выйдет, вы получите звёзды за пройденные этапы.',
-          'Reaching the full goal ends the round. When time runs out, you earn stars for the milestones reached.'));
+      '<br>'+(task==='survive'?t.ui.stayAlive:
+        t.ui.finishRule);
   }
   function nextThreshold(g){
     let index=g.earned;
@@ -1044,34 +1034,35 @@
   }
   function recordGap(value,best){
     if(value>best)return t.record;
-    if(value===best)return local('Рекорд повторён','Best matched');
+    if(value===best)return t.ui.match;
     return t.near+' · '+(best-value);
   }
   function finishLine(g){
-    if(g.overtime)return local('+5 с · сохранено ','+5 s · kept ')+g.keptStars+' ★';
+    if(g.overtime)return t.ui.keptTime+g.keptStars+' ★';
     if(g.manual&&g.combo<g.value)return t.comboBest+' '+g.value;
     if(g.config.task==='survive'&&g.value>=g.target){
       const best=progress.best(g.level);
-      if(!best)return local('Играйте на рекорд','Go for a record');
+      if(!best)return t.ui.record;
       // The final's score only becomes a record if the player survives.
-      return g.score>best?local('Выше рекорда','Ahead of best'):recordGap(g.score,best);
+      return g.score>best?t.ui.ahead:recordGap(g.score,best);
     }
     const k=Math.min(g.earned,g.starLimit);
-    if(k>=g.starLimit)return g.starLimit===5?local('Цель достигнута','Goal reached'):
-      local('До финиша ','To finish ')+Math.max(0,g.target-g.value);
-    return local('До ','To ')+(k+1)+' ★ · '+(g.config.goals[k]-(g.manual?g.combo:g.value));
+    if(k>=g.starLimit)return g.starLimit===5?t.ui.reached:
+      t.ui.toFinish+Math.max(0,g.target-g.value);
+    return t.ui.toStar+(k+1)+' ★ · '+(g.config.goals[k]-(g.manual?g.combo:g.value));
   }
   function accuracy(g){
     const cap=g.starLimit;
-    $('errors').textContent=g.rescued?local('♥ Спасение · до 3 ★','♥ Rescued · up to 3 ★'):
-      g.mistakes?(g.precision?local('Ошибки ','Errors '):local('Черепа ','Skulls '))+g.mistakes+local(' · до ',' · up to ')+cap+' ★':
-      g.precision?local('Шар без ★ = ошибка','Non-star hit = error'):local('Череп = 1 ошибка','Skull = 1 error');
+    $('errors').textContent=g.rescued?t.ui.rescued:
+      g.mistakes?(g.precision?t.ui.errorCount:t.ui.skullCount)+g.mistakes+t.ui.cap+cap+' ★':
+      g.precision?t.ui.wrongHit:t.ui.skullHit;
     $('errors').classList.toggle('warn',g.mistakes>0);
     $('closing').textContent=finishLine(g);
   }
   function showDiamond(g){
     const c=g.challenge,done=c.best>=c.goal,bar=$('questBar'),clean=c.kind==='clean';
-    const label=clean?local('Серия','Streak'):c.kind==='points'?local('Очки','Points'):local('Шары','Pops');
+    $('number').textContent=g.config.id;
+    const label=clean?t.missions.chain[0]:c.kind==='points'?t.missions.score[0]:t.ui.balloons;
     const actual=done?c.best:c.now;
     $('mission').textContent='◆ '+label+' '+actual+' / '+c.goal;
     $('points').textContent='';
@@ -1080,15 +1071,15 @@
     $('earned').classList.remove('danger');
     $('quest').classList.add('bonus');
     bar.max=c.goal;bar.value=actual;bar.setAttribute('aria-label',extraLabel(c.kind));show('questBar',!done);
-    $('questText').textContent=done?local('◆ Цель взята · доживите до конца','◆ Goal met · survive to the end'):
-      clean?(g.precision?local('Только ★ · пропускать можно','Only ★ · skips are safe'):
-        local('Одно нажатие с хлопком — один шаг','One step per tap that pops a balloon')):
-      c.kind==='points'?local('Набирайте очки · множитель до ×5','Score points · multiplier up to ×5'):
-      g.config.task==='gust'?local('Лопайте в штиль и на ветру','Pop in calm air or wind'):
-        local('В каскаде считается каждый шар','Every pop in a chain counts');
+    $('questText').textContent=done?t.ui.diamondMet:
+      clean?(g.precision?t.ui.onlyStars:
+        t.ui.step):
+      c.kind==='points'?t.ui.points:
+      g.config.task==='gust'?t.ui.calm:
+        t.ui.everyPop;
     $('errors').classList.remove('warn');
-    $('errors').textContent=clean?t.comboBest+' '+c.best:local('На карте 5 ★','Saved 5 ★');
-    $('closing').textContent=done?local('Цель достигнута ✓','Target met ✓'):t.keep;
+    $('errors').textContent=clean?t.comboBest+' '+c.best:t.ui.savedStars;
+    $('closing').textContent=done?t.ui.reached+' ✓':t.keep;
   }
   function showMission(g,cracked){
     const c=g.challenge,bar=$('questBar'),task=g.config.task;
@@ -1104,61 +1095,47 @@
     if(c){
       line='◆ '+extraLabel(c.kind)+' · '+c.now+' / '+c.goal;
       bar.max=c.goal;bar.value=c.now;bar.setAttribute('aria-label',extraLabel(c.kind));
-    }else if(!g.missionRules)line=local('Сохранённая игра · прежние правила','Saved round · previous rules');
-    else if(final)line=g.value>=g.target?local('Цель взята · выживите до конца','Target met · stay alive'):
-      local('Набирайте очки и сохраните жизнь','Score points and stay alive');
-    else if(task==='gust')line=g.wind?local('Ветер · каждый шар в зачёт','Wind · every pop counts'):local('Штиль · ждите стрелок','Calm · wait for arrows');
+    }else if(!g.missionRules)line=t.ui.savedRound;
+    else if(final)line=g.value>=g.target?t.ui.surviveNow:
+      t.ui.stay;
+    else if(task==='gust')line=g.wind?t.ui.wind:t.ui.waitWind;
     else if(task==='slowPop')line=g.slow?
-      '❄ '+examples.slowTime(g.slow,en())+' '+t.sec+local(' · каждый шар в зачёт',' · every pop counts'):
-      local('Лопните ❄ для замедления','Pop ❄ to slow time');
-    else if(task==='bonus')line=local('★ или ❄ · оба вида в общий зачёт','★ or ❄ · both count together');
+      '❄ '+examples.slowTime(g.slow,t)+' '+t.sec+t.ui.popCounts:
+      t.ui.slow;
+    else if(task==='bonus')line=t.ui.both;
     else if(g.manual)line=g.combo===0&&(g.emptyHits||g.bombHits)?
-      local('Серия прервана · лучшая сохранена','Streak reset · best kept'):
-      local('Одно нажатие с хлопком = один шаг','One tap that pops = one step');
-    else if(g.precision)line=local('Ловите только ★','Tap only ★');
+      t.ui.bestKept:
+      t.ui.step;
+    else if(g.precision)line=t.ui.tapStar;
     else if(task==='frozen')line=cracked?
-      local('Снова нажмите на трещину','Tap the crack again'):
-      local('Щит × 2 или взрыв рядом','Tap twice or blast nearby');
-    else if(task==='pops')line=local('В каскаде каждый шар в зачёт','Every pop in a chain counts');
-    else if(task==='neon')line=local('Ищите шары с ромбом','Look for the diamond');
-    else if(task==='ice')line=local('В зачёт идут только ❄','Only snowflakes count');
-    else line=local('Лопайте подряд для множителя ×5','Pop in a row for ×5');
+      t.ui.crack:
+      t.ui.doubleTap;
+    else if(task==='pops')line=t.ui.everyPop;
+    else if(task==='neon')line=t.ui.lookDiamond;
+    else if(task==='ice')line=t.ui.onlySnow;
+    else line=t.ui.multi;
     $('questText').textContent=line;
   }
 
-  const winterTips=[
-    ['Ловите золотые ★','Pop gold stars'],
-    ['Нажмите на щит дважды','Tap the shield twice'],
-    ['Оставьте шары для молнии','Let balloons gather for lightning'],
-    ['Каждое сердце в зачёт','Every heart counts'],
-    ['Фейерверк заденет до трёх соседей','Fireworks hit up to three neighbours'],
-    ['Попадайте подряд','Keep a streak'],
-    ['Лопните ❄ для замедления','Pop ❄ to slow time'],
-    ['Ловите шары с ромбом','Pop diamond balloons'],
-    ['★ или щит · оба в зачёт','Stars and shields count'],
-    ['Взрывайте в группе шаров','Blast a group of balloons'],
-    ['Лопайте подряд для ×5','Keep a combo for ×5'],
-    ['★ или щит · используйте ⚡','Collect stars and shields with ⚡']
-  ];
   function winterMission(g,slowText,cracked){
     const i=g.chapter,bar=$('questBar'),slow=i===6&&g.slow>0;
-    let line=winterTips[i][en()];
-    if(i===1&&cracked)line=local('Ещё раз по трещине','Tap the crack again');
-    if(slow)line='❄ '+slowText+' '+t.sec+local(' · каждый шар в зачёт',' · every pop counts');
+    let line=t.winter[i].tip;
+    if(i===1&&cracked)line=t.ui.crack;
+    if(slow)line='❄ '+slowText+' '+t.sec+t.ui.popCounts;
     if(i===5&&g.streak<g.gathered)line=t.comboBest+' · '+g.gathered;
-    if(g.emptyCasts>=3)line=local('Подождите, пока соберутся шары','Wait for a group of balloons');
+    if(g.emptyCasts>=3)line=t.ui.waitGroup;
     $('questText').textContent=line;
     $('quest').classList.remove('bonus');
     $('quest').classList.toggle('counting',slow);
     show('questBar',true);
     bar.max=slow?3.5:g.winter.goal;
     bar.value=slow?g.slow:g.actionCount;
-    bar.setAttribute('aria-label',slow?t.slow:g.winter.name[en()]);
+    bar.setAttribute('aria-label',slow?t.slow:t.winter[g.chapter].name);
   }
   function hud(){
     if(round.zen)return;
     const {score,combo,lives,time,slow,wind,value,rating:earned,config:cfg}=round;
-    const sec=Math.ceil(time),slowText=examples.slowTime(slow,en()),nextGoal=round.normalGoal?round.target:round.campaign?nextThreshold(round):undefined;
+    const sec=Math.ceil(time),slowText=examples.slowTime(slow,t),nextGoal=round.normalGoal?round.target:round.campaign?nextThreshold(round):undefined;
     const g=round, wave=g.wave;
     const elapsed=g.elapsed;
     const close=g.recordTarget-score;
@@ -1171,13 +1148,13 @@
     if($('combo').hidden===g.scoreTask)show('combo',g.scoreTask);
     if(g.scoreTask)BalloonPop.Combo.badge($('combo'),g,t);
     else if($('combo').textContent)$('combo').textContent='';
-    BalloonPop.Streak.show($('streakFx'),g,retro());
+    BalloonPop.Streak.show($('streakFx'),g,retro(),t.salutes);
     const near=wave&&g.recordTarget&&close===0?t.equal:
       wave&&close>0&&close<=500?t.near+' · '+close:'';
     const eventLabel=event?t.events[event]+' · '+Math.ceil(Flow.bonusTime-elapsed)+' '+t.sec:'';
     const dailyMet=g.daily&&score>=g.daily.goal;
-    const notice=g.clock-g.lifeAt<1.25?(g.lastLoss==='rescue'?local('♥ Спасение · до 3 ★','♥ Rescued · max 3 ★'):t.minus):
-      dailyMet?(slow>0?local('На рекорд!','Go for a record!'):local('Цель взята · играйте на рекорд','Goal met · go for a record')):
+    const notice=g.clock-g.lifeAt<1.25?(g.lastLoss==='rescue'?t.ui.rescued:t.minus):
+      dailyMet?(slow>0?t.ui.newRecord:t.ui.recordNow):
       eventLabel&&near?(Math.floor(elapsed/2)%2?eventLabel:near):eventLabel||near;
     const intro=!!wave&&elapsed<1.5&&score===0&&wave===1;
     const cracked=(cfg.task==='frozen'||g.chapter===1)&&g.balls.some(b=>b.type==='frozen'&&!b.shell);
@@ -1189,14 +1166,14 @@
     $('stats').classList.toggle('sideQuest',!!(g.daily||g.winter));
     if(g.winter){
       winterMission(g,slowText,cracked);
-      $('number').textContent=g.winter.name[en()];
-      $('mission').textContent=(g.chapter===0?'★ ':'')+(g.chapter===5?g.streak:g.gathered)+local(' из ',' of ')+g.winter.goal;
+      $('number').textContent=t.winter[g.chapter].name;
+      $('mission').textContent=(g.chapter===0?'★ ':'')+(g.chapter===5?g.streak:g.gathered)+' / '+g.winter.goal;
       $('points').textContent='';
-      $('earned').textContent=local('Этап ','Stage ')+(g.chapter+1);
+      $('earned').textContent=t.ui.stage+(g.chapter+1);
       $('earned').classList.remove('danger');
-      title($('earned'),winterTitle()+' · '+g.winter.hint[en()]);
+      title($('earned'),winterTitle()+' · '+t.winter[g.chapter].hint);
     }else if(g.daily){
-      $('number').textContent=g.daily[t.lang];
+      $('number').textContent=t.daily[g.daily.kind][0];
       const chasing=dailyMet&&g.recordTarget>0;
       $('mission').textContent=chasing?'✓ '+score:score+' / '+g.daily.goal;
       $('points').textContent='';
@@ -1252,9 +1229,9 @@
   }
 
   let openBoosts;
-  const boostName=kind=>kind==='heart'?local('Запасное сердце','Spare heart'):
-    kind==='time'?local('+5 секунд','+5 seconds'):
-    kind==='errors'?local('−5 ошибок','−5 errors'):local('Бусты','Boosts');
+  const boostName=kind=>kind==='heart'?t.ui.spareHeart:
+    kind==='time'?t.ui.timeBoost:
+    kind==='errors'?t.ui.errorBoost:t.ui.boosts;
   const refilled=()=>round?.campaign&&round.settled&&progress.untilRefill===5;
   function boostChips(){
     // The menu is an inventory shortcut only. The result button can affect
@@ -1270,7 +1247,7 @@
     }
     const caption=boostName('errors')+' · '+round.rating+' → '+award+' ★';
     el.innerHTML=icon('star')+'<span>'+caption+'</span>';
-    title(el,local('Улучшить этот результат','Improve this result')+' · '+caption);
+    title(el,t.ui.improve+' · '+caption);
   }
   $('pickBoost').onclick=()=>openBoosts({shop:true});
   $('resultBoost').onclick=()=>{if(page==='result')openBoosts({result:round});};
@@ -1287,7 +1264,7 @@
     ladder.innerHTML=goals?
       goals.map((target,i)=>'<span><b>'+(i+1)+' ★</b>'+target+'</span>').join('')+
       '<small><strong>'+errorRule(scene)+'</strong>'+ratingText()+'</small>':'';
-    $('continue').textContent=local('Продолжить','Continue');
+    $('continue').textContent=t.ui.continue;
     $('continue').onclick=()=>{
       if(!brief.open||locks.size)return;
       brief.close();
@@ -1295,7 +1272,7 @@
       startRound();
     };
     brief.showModal();
-    stopExample=examples.example($('example'),scene,retro(),retro()?0:progress.choice('material'),en(),winterScene());
+    stopExample=examples.example($('example'),scene,retro(),retro()?0:progress.choice('material'),t,winterScene());
   }
   brief.addEventListener('close',()=>{
     if(!brief.open){
@@ -1308,7 +1285,7 @@
     if(!continuous&&!confirmed){
       const cfg=levels[i];
       const finish=cfg.task==='survive'||diamondMode(i)?
-        local('До конца таймера','Survive the timer'):local('Цель = финиш','Finish at target');
+        t.ui.surviveTimer:t.ui.targetFinish;
       const info=t.level+' '+cfg.id+' · '+cfg.duration+' '+t.sec+' · '+finish;
       return showBrief(info,objective(i),()=>start(i,true));
     }
@@ -1334,14 +1311,14 @@
       Math.max(progress.data.bestRun,round.score):round.campaign&&round.missionRules?
         objective(round.level,round.challenge&&round.ratingRules?5:0).tip:t.tapHelp;
     if(round.winter){
-      $('pausedLevel').textContent=Winter.groups[en()][Math.floor(round.chapter/3)]+' · '+round.winter.name[en()];
-      $('pauseTip').textContent=round.winter.hint[en()];
+      $('pausedLevel').textContent=t.groups[Math.floor(round.chapter/3)]+' · '+t.winter[round.chapter].name;
+      $('pauseTip').textContent=t.winter[round.chapter].hint;
     }else if(extra){
-      $('pausedLevel').textContent=round.zen?'Zen':round.daily[t.lang];
-      $('pauseTip').textContent=round.zen?zenName():(en()?round.daily.description:round.daily.info)+' '+t.score+' · '+round.score+' / '+round.daily.goal;
+      $('pausedLevel').textContent=round.zen?t.zen:t.daily[round.daily.kind][0];
+      $('pauseTip').textContent=round.zen?zenName():t.daily[round.daily.kind][1]+' '+t.score+' · '+round.score+' / '+round.daily.goal;
     }
     show('restart',!round.zen);
-    $('restart').querySelector('span').textContent=local('Заново','Restart');
+    $('restart').querySelector('span').textContent=t.ui.restart;
     targets('pause',selected);
     screen('pause');
   }
@@ -1359,12 +1336,12 @@
     if(page!=='pause'||locks.size)return;
     if(round.zen||(!round.score&&!round.bombHits&&!round.emptyHits&&!round.wrongHits&&round.clock<5))return finishExit(restart);
     const dialog=$('abandon');
-    $('abandonTitle').textContent=restart?local('Начать заново?','Start over?'):local('Выйти в меню?','Return to menu?');
+    $('abandonTitle').textContent=restart?t.ui.restartAsk:t.ui.exitAsk;
     $('abandonNote').textContent=round.wave?
-      local('Текущий забег завершится. Рекорд сохранится.','This run will end. Your best score will be saved.'):
-      local('Текущая попытка прервётся. Прошлые результаты сохранятся.','This attempt will end. Previous results will be kept.');
-    $('cancelAbandon').textContent=local('Отмена','Cancel');
-    $('confirmAbandon').textContent=restart?local('Заново','Restart'):t.home;
+      t.ui.endRun:
+      t.ui.endAttempt;
+    $('cancelAbandon').textContent=t.ui.cancel;
+    $('confirmAbandon').textContent=restart?t.ui.restart:t.home;
     $('confirmAbandon').onclick=()=>{dialog.close();finishExit(restart);};
     dialog.showModal();
   }
@@ -1421,7 +1398,7 @@
       $('resultLevel').textContent=t.run+' · '+worldName(cfg.world);
       $('resultTitle').textContent=won?(round.recordTarget?t.record:t.firstRecord):t.endRun;
       $('resultScore').textContent=t.score+' '+round.score;
-      $('summary').textContent=t.personal+' · '+progress.data.bestRun+' · '+(round.lastLoss==='escape'?t.penalty:local('Попали в череп','Hit a skull'));
+      $('summary').textContent=t.personal+' · '+progress.data.bestRun+' · '+(round.lastLoss==='escape'?t.penalty:t.ui.hitSkull);
       progress.collect(round);
       const badge=rewards(previous,total);
       targets('result',0);
@@ -1451,59 +1428,59 @@
     const canNext=count>0 && !completed && !last && progress.open(level+1);
     $('resultLevel').textContent=worldName(w)+' · '+cfg.id;
     $('resultTitle').textContent=!count?(lives?t.out:t.lost):completed?t.finish:
-      !lives?local('Цель выполнена!','Goal reached!'):newWorld?t.unlocked:count===5?t.perfect:t.won;
+      !lives?t.ui.goalMet:newWorld?t.unlocked:count===5?t.perfect:t.won;
     $('resultStars').innerHTML=rating(count);
     title($('resultStars'),t.star+' '+count+'/5');
     const final=cfg.task==='survive';
-    const metric=cfg.task==='slowPop'?local('При замедлении','While slowed'):round.precision?local('Шары со звездой','Star balloons'):round.manual?t.comboBest:
+    const metric=cfg.task==='slowPop'?t.ui.slowed:round.precision?t.ui.starBalloons:round.manual?t.comboBest:
       cfg.task==='gold'?t.gold:t.missions[cfg.task][0];
     $('resultScore').textContent=final||cfg.task==='score'?t.score+' '+round.score:
       metric+' · '+(round.normalGoal?Math.min(value,round.target)+' / '+round.target:value);
     const personalBest=round.missionRules?progress.best(level):progress.records[level];
-    const summary=round.goalMet?[local('Финиш за ','Finished in ')+round.elapsed.toFixed(1).replace('.',en()?'.':',')+' '+t.sec]:record?[t.record]:personalBest?[t.best+' '+personalBest]:[];
+    const summary=round.goalMet?[t.ui.finished+t.decimal(round.elapsed)+' '+t.sec]:record?[t.record]:personalBest?[t.best+' '+personalBest]:[];
     const c=round.challenge;
     let diamond='';
-    if(round.mastered)diamond=hadDiamond?local('◆ Задание выполнено','◆ Challenge complete'):local('◆ Ромб получен','◆ Diamond earned');
+    if(round.mastered)diamond=hadDiamond?t.ui.challengeDone:t.ui.earned;
     else if(c)diamond='◆ '+extraLabel(c.kind)+' · '+c.best+' / '+c.goal+
-      (c.best>=c.goal&&!lives?local(' · Выживите',' · Survive'):'');
+      (c.best>=c.goal&&!lives?t.ui.surviveEnd:'');
     else if(!unlocked&&count===5){
       const [kind,goal]=cfg.extra;
       const task=extraLabel(kind)+' · '+goal;
-      diamond=local('◆ Новое задание','◆ New challenge')+' · '+task;
+      diamond=t.ui.newChallenge+' · '+task;
     }
     show('diamondResult',!!diamond);
     $('diamondResult').textContent=diamond;
     $('diamondResult').dataset.fresh=String((!unlocked&&count===5)||(round.mastered&&!hadDiamond));
-    if(final&&!lives)summary.push(local('В финале мира сохраните хотя бы одну жизнь','Keep at least one life in a world final'));
+    if(final&&!lives)summary.push(t.ui.finalRule);
     else if(!lives&&count){
-      summary.unshift(local('Вы сохранили ','You kept ')+count+' ★');
-      if(round.ratingRules&&count===3)summary.push(local('Для 4–5 ★ сохраните жизнь','Keep a life to earn 4–5 ★'));
+      summary.unshift(t.ui.kept+count+' ★');
+      if(round.ratingRules&&count===3)summary.push(t.ui.lifeRule);
     }
     else if(!count)summary.unshift(t.need+' · '+(cfg.goals[0]-value));
     else if(count<5&&(!round.ratingRules||count<3))summary.push(t.more+' · '+(cfg.goals[count]-value));
-    else if(!round.rescued&&count<5&&round.earned===count)summary.push(local('До ','To ')+(count+1)+' ★ · '+(cfg.goals[count]-value));
+    else if(!round.rescued&&count<5&&round.earned===count)summary.push(t.ui.toStar+(count+1)+' ★ · '+(cfg.goals[count]-value));
     else if(!round.rescued&&count<round.earned&&round.ratingErrors){
       const why=round.precision&&round.wrongHits?
-        (round.bombHits?local('Череп и шары без ★','Skulls and non-star hits'):local('Нажатие на обычный шар','Regular balloon hit')):
-        local('Попадание по черепу','Skull hit');
-      summary.push(why+' · '+local('максимум ','max ')+round.starLimit+' ★');
+        (round.bombHits?t.ui.bothErrors:t.ui.regularHit):
+        t.ui.skull;
+      summary.push(why+' · '+t.ui.max+round.starLimit+' ★');
     }
     const gap=cfg.slot===4&&!last&&!progress.worldOpen(w+1)?gate-progress.worldStars(w):0;
-    if(gap)summary.push(local('До нового мира ещё ','Next world needs ')+gap+' ★');
+    if(gap)summary.push(t.ui.gap+gap+' ★');
     $('summary').textContent=summary.join(' · ');
     if(c&&round.ratingRules){
       // A ◆ run has its own success condition even when this attempt earns
       // zero ordinary stars. The five stored stars are never at risk.
       $('resultTitle').textContent=round.mastered?
-        (hadDiamond?local('Задание ◆ выполнено!','◆ Challenge complete!'):local('Ромб получен!','Diamond earned!')):
-        local('Задание ◆ не выполнено','◆ Challenge incomplete');
+        (hadDiamond?t.ui.mastered:t.ui.diamond):
+        t.ui.incomplete;
       $('diamondResult').textContent='◆ '+extraLabel(c.kind)+' · '+c.best+' / '+c.goal;
       show('resultStars',false);
       $('resultScore').textContent=round.mastered?'':
-        !lives?local('Нужно было дожить до конца','Survive to the end'):
-        local('Не хватило · ','Short by ')+(c.goal-c.best);
-      $('summary').textContent=local('На карте сохранено 5 ★','Saved on the map · 5 ★')+
-        (hadDiamond&&!round.mastered?local(' и ◆',' and ◆'):'');
+        !lives?t.ui.surviveToEnd:
+        t.ui.short+(c.goal-c.best);
+      $('summary').textContent=t.ui.savedStars+
+        (hadDiamond&&!round.mastered?t.ui.alsoDiamond:'');
       title($('resultStars'),$('summary').textContent);
     }
     const badge=rewards(previous,total);
@@ -1515,23 +1492,22 @@
     const twoRoutes=canNext&&cfg.slot===3&&w<4&&progress.worldOpen(w+1);
     $('next').classList.toggle('twoRoutes',twoRoutes);
     if(twoRoutes){
-      const names=local(['Завершить долину','Завершить побережье','Завершить город','Завершить горы'],
-        ['Finish the valley','Finish the seaside','Finish the city','Finish the peaks']);
+      const names=t.ui.finishWorld;
       $('next').querySelector('span').textContent=levels[level+1].id+' · '+names[w];
     }
     if(completed){
       $('back').className='primary';
-      $('back').textContent=retro()?t.home:local('К карте','Back to map');
+      $('back').textContent=retro()?t.home:t.ui.map;
     }else if((newWorld&&cfg.slot!==4)||twoRoutes){
       $('worldRoute').textContent=t.nextWorld+' · '+worldName(w+1);
       show('worldRoute',true);
     }else if(gap&&count){
-      $('worldRoute').textContent=local('Улучшить результат · ','Improve level ')+levels[progress.suggest(w)].id;
+      $('worldRoute').textContent=t.ui.improveLevel+levels[progress.suggest(w)].id;
       show('worldRoute',true);
     }
     $('retry').className=canNext||completed?'secondary':'primary';
     $('retry').querySelector('span').textContent=!unlocked&&progress.count(level)===5&&!hadDiamond&&!round.mastered?
-      local('К заданию ◆','Play for ◆'):t.retry;
+      t.ui.playDiamond:t.retry;
     hud();
     screen('result');
     if(!c||!round.ratingRules||round.mastered)celebrate({world:newWorld,badge,stars:round.mastered?5:count});
@@ -1610,21 +1586,61 @@
     frame=requestAnimationFrame(tick);
   }
 
+  const languageKey='balloonPop.beta.language';
+  function applyLanguage(copy){
+    t=copy;
+    field.cascade=t.cascade;
+    document.documentElement.lang=t.lang==='zh'||t.lang==='pt'?t.locale:t.lang;
+    document.title=t.ui.title;
+    $('brand').setAttribute('aria-label',document.title);
+    all('[data-title]').forEach(el=>title(el,t[el.dataset.title]));
+    all('[data-text]').forEach(el=>{el.textContent=t[el.dataset.text];});
+    title($('field'),t.live);
+    title($('languageOpen'),t.chooseLanguage+' · '+t.name);
+    $('languageCode').textContent=t.lang.toUpperCase();
+    $('pickBoost').innerHTML=icon('heart')+'<span>'+boostName('')+'</span>';
+    title($('pickBoost'),t.ui.stock);
+    if($('storageNote').dataset.key)notifyStorage($('storageNote').dataset.key);
+  }
+  function languagePicker(){
+    const grid=$('languageList');
+    grid.replaceChildren();
+    for(const [code,[name,tag]] of Object.entries(language.choices)){
+      const button=document.createElement('button');
+      button.type='button';
+      button.lang=tag;
+      button.textContent=name;
+      button.setAttribute('aria-pressed',String(t.lang===code));
+      button.onclick=()=>{
+        try{platform.storage?.setItem(languageKey,code);}catch{}
+        // Preserve other query options and update explicit share links on reload.
+        const url=new URL(location.href);
+        if(url.searchParams.has('lang')){
+          url.searchParams.set('lang',code);
+          try{history.replaceState(history.state,'',url);}catch{}
+        }
+        applyLanguage(language(code));
+        renderMenu();
+        muteIcon();
+        $('languagePanel').close();
+        redraw();
+      };
+      grid.append(button);
+    }
+    $('languagePanel').showModal();
+    grid.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  }
   await platform.init();
-  t=language(platform.lang);
-  field.cascade=t.cascade;
-  document.documentElement.lang=t.lang;
-  document.title=local('Balloon Pop · Тихий снег · Бета 1','Balloon Pop · Quiet Snow · Beta 1');
-  $('brand').setAttribute('aria-label',document.title);
+  let preferred;
+  try{preferred=platform.storage?.getItem(languageKey);}catch{}
   all('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);});
-  all('[data-title]').forEach(el=>title(el,t[el.dataset.title]));
-  all('[data-text]').forEach(el=>{el.textContent=t[el.dataset.text];});
-  title($('field'),t.live);
+  applyLanguage(language(new URLSearchParams(location.search).get('lang'),preferred,
+    platform.lang,...(navigator.languages || []),navigator.language));
+  $('languageOpen').onclick=languagePicker;
+  $('languageClose').onclick=()=>$('languagePanel').close();
   progress = new Progress(platform, notifyStorage);
   await progress.init();
-  $('pickBoost').innerHTML=icon('heart')+'<span>'+boostName('')+'</span>';
-  title($('pickBoost'),local('Бусты · запас и пополнение','Boosts · stock and refills'));
-  openBoosts=BalloonPop.Boosts({progress,local,icon,boostName,retro,missions:t.missions,blocked:()=>locks.size>0,
+  openBoosts=BalloonPop.Boosts({progress,language:()=>t,icon,boostName,retro,blocked:()=>locks.size>0,
     upgraded(){lastHud='';showCampaignResult();},
     rescued(){
       lastHud='';
@@ -1688,15 +1704,14 @@
     audio.stopVoices();
   }
   function trackNames(){
-    return local(['Воздушный вальс','Сати · Гимнопедия № 1','Бах · Прелюдия до мажор','Таррега · Гитара','Летний сад · Оркестр','Вперемешку'],
-      ['Air Waltz','Satie · Gymnopédie No. 1','Bach · Prelude in C','Tárrega · Guitar','Summer Garden · Orchestra','Shuffle']);
+    return t.ui.tracks;
   }
   function airControls(){
-    $('airTitle').textContent=local('Атмосфера локаций','Location ambience');
+    $('airTitle').textContent=t.ui.ambience;
     $('airVolume').value=air.volume;
     $('airValue').textContent=air.volume+'%';
-    $('airScenes').innerHTML=worlds.map((w,i)=>'<button data-air="'+i+'" aria-pressed="false">'+w[t.lang]+'</button>').join('')+
-      '<button data-air="stop">'+local('Стоп','Stop')+'</button>';
+    $('airScenes').innerHTML=worlds.map((w,i)=>'<button data-air="'+i+'" aria-pressed="false">'+t.worlds[i]+'</button>').join('')+
+      '<button data-air="stop">'+t.ui.stop+'</button>';
   }
   $('airVolume').oninput=e=>{
     air.volume=Number(e.target.value);
@@ -1709,26 +1724,25 @@
     if(!audio.feedbackVolume&&previewFeedback)stopPreview();
     try{localStorage.setItem(feedbackKey,audio.feedbackVolume);}catch{}
   };
-  const trackGroup=()=>winterScene()&&winterMusic?local('Музыка без зимней темы','Music outside winter'):local('Музыка · Modern','Music · Modern');
+  const trackGroup=()=>winterScene()&&winterMusic?t.ui.outsideWinter:t.music+' · '+t.modern;
   function snowControls(){
     show('snowAudio',winterScene());
     $('trackTitle').textContent=trackGroup();
     if(!winterScene())return;
     const muted=progress.data.muted||!progress.data.music;
-    $('snowTitle').textContent=local('Зимняя музыка','Winter music')+(muted?local(' · звук выключен',' · muted'):'');
-    $('snowMusic').textContent=(winterMusic?'✓ ':'')+local('Тихий снег','Quiet Snow')+
-      (winterMusic?'':local(' · выкл.',' · off'));
+    $('snowTitle').textContent=t.ui.winterMusic+(muted?t.ui.muted:'');
+    $('snowMusic').textContent=(winterMusic?'✓ ':'')+t.ui.quietSnow+
+      (winterMusic?'':t.ui.off);
     $('snowMusic').setAttribute('aria-pressed',String(winterMusic));
-    $('snowVolume').textContent=local('Громкость','Volume');
+    $('snowVolume').textContent=t.ui.volume;
     $('snowRange').value=winterVolume;
     $('snowPercent').value=winterVolume+'%';
   }
   function soundSettings(){
-    $('feedbackTitle').textContent=local('Интерфейс и награды','Interface & rewards');
+    $('feedbackTitle').textContent=t.ui.feedback;
     $('feedbackVolume').value=audio.feedbackVolume;
     $('feedbackValue').textContent=audio.feedbackVolume+'%';
-    const labels=local(['Кнопка','Звёзды','Значок','Новый мир','Испытание','Рекорд'],
-      ['Button','Stars','Badge','New world','Challenge','Record']);
+    const labels=t.ui.feedbackLabels;
     $('feedbackChoices').innerHTML=['tap','stars','badge','world','daily','best'].map((kind,i)=>
       '<button data-feedback="'+kind+'">'+labels[i]+'</button>').join('');
     airControls();
@@ -1736,14 +1750,14 @@
     const titles=trackNames();
     $('tracks').innerHTML=BalloonPop.Music.tracks.map((id,i)=>'<button data-track="'+id+'" aria-pressed="'+(music.mode===id)+'">'+titles[i]+'</button>').join('');
 
-    const names=local(['Натуральный','Сочный','Музыкальный'],['Natural','Juicy','Musical']);
-    const scenes=local(['Один хлопок','Быстрая серия','Цепная реакция'],['Single pop','Quick streak','Chain reaction']);
-    $('soundHeading').textContent=local('Музыка и звуки','Music & sounds');
-    $('soundHint').textContent=progress.data.muted?local('Звук выключен. Выбор сохраняется без прослушивания.','Muted. Choices are saved silently.'):
-      local('Нажмите на вариант, чтобы послушать и выбрать его.','Tap a style to preview and select it.');
+    const names=t.ui.popStyles;
+    const scenes=t.ui.popScenes;
+    $('soundHeading').textContent=t.ui.soundTitle;
+    $('soundHint').textContent=progress.data.muted?t.ui.mutedHint:
+      t.ui.soundHint;
     $('soundChoices').innerHTML=scenes.map((name,i)=>'<fieldset><legend>'+name+'</legend><div>'+
       names.map((label,j)=>'<button data-row="'+i+'" data-style="'+j+'" aria-pressed="'+(audio.sounds[i]===j)+'"><b>'+'ABC'[j]+'</b>'+label+'</button>').join('')+'</div></fieldset>').join('');
-    $('specialHeading').textContent=local('Послушать особые шары','Preview special balloons');
+    $('specialHeading').textContent=t.ui.specialSounds;
     $('specialSounds').innerHTML=['bolt','bomb','ice','heart','vortex','pulse','rocket','rainbow','gold','neon','frozen'].map(type=>
       '<button data-test="'+type+'" '+(progress.data.muted?'disabled':'')+'><canvas aria-hidden="true"></canvas>'+t[type]+'</button>').join('');
     $('soundPanel').showModal();
@@ -1783,13 +1797,13 @@
       $('trackTitle').textContent=trackGroup();
       try{localStorage.setItem(trackKey,track);}catch{}
       all('#tracks button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-      $('tracks').lastElementChild.textContent=track==='shuffle'?local('Следующая ↻','Next ↻'):trackNames().at(-1);
+      $('tracks').lastElementChild.textContent=track==='shuffle'?t.ui.nextTrack:trackNames().at(-1);
       if(progress.data.muted||locks.size)return;
-      if(!progress.data.music){$('soundHint').textContent=local('Выбор сохранён. Включите музыку кнопкой с нотой.','Saved. Enable music with the note button.');return;}
+      if(!progress.data.music){$('soundHint').textContent=t.ui.enableMusic;return;}
       audio.silence(false);audio.unlock();
       previewTimer=setInterval(()=>{
         if(audio.silent||!$('soundPanel').open){stopPreview();return;}
-        const label=track==='shuffle'?local('Играет · ','Playing · ')+trackNames()[BalloonPop.Music.tracks.indexOf(music.track)]:trackGroup();
+        const label=track==='shuffle'?t.ui.playing+trackNames()[BalloonPop.Music.tracks.indexOf(music.track)]:trackGroup();
         if($('trackTitle').textContent!==label)$('trackTitle').textContent=label;
         music.update({config:{world:1},stage:1},false,true);
       },40);
@@ -1808,20 +1822,20 @@
     else BalloonPop.Synth.scores[row].forEach((time,i)=>audio.play('normal',i+1,false,time,Number(row)));
   });
   function backdropNames(snow){
-    return snow?local(['Снежный вечер','Рассвет','Сияние'],['Snowy dusk','Sunrise','Aurora']):
-      local(['Игрушечный мир','Бумажный театр','Свет и воздух'],['Toy world','Paper theatre','Light and air']);
+    return snow?t.ui.snowScenes:
+      t.ui.scenes;
   }
   function showBackdrop(){
-    $('soundOpen').textContent=local('Звуки','Sounds');
+    $('soundOpen').textContent=t.ui.sounds;
     const snow=winterScene(),i=snow?winterStyle:progress.data.backdrop;
-    $('backdropName').textContent=local('Фон · ','Scene · ')+backdropNames(snow)[i];
+    $('backdropName').textContent=t.ui.scene+backdropNames(snow)[i];
     title($('backdrop'),$('backdropName').textContent);
   }
   function sceneChoices(){
     const snow=winterScene(),current=snow?winterStyle:progress.data.backdrop;
     const world=levels[scene()].world,wide=innerWidth>=innerHeight;
     const panel=$('scenes'),grid=$('sceneChoices');
-    $('scenesTitle').textContent=snow?local('Зимний фон','Winter scenery'):local('Фон игры','Game scenery');
+    $('scenesTitle').textContent=snow?t.ui.winterScenery:t.ui.gameScenery;
     grid.replaceChildren();
     backdropNames(snow).forEach((label,i)=>{
       const button=document.createElement('button'),pic=document.createElement('canvas'),name=document.createElement('span');
@@ -1838,7 +1852,7 @@
         if(!panel.open||!button.isConnected)return;
         const image=BalloonPop.sceneryImage(file,paint);
         status.hidden=!!image;
-        status.textContent=image===null?local('Загрузка…','Loading…'):image===false?local('Недоступно','Unavailable'):'';
+        status.textContent=image===null?t.ui.loading:image===false?t.ui.unavailable:'';
         button.setAttribute('aria-busy',String(image===null));
         button.setAttribute('aria-label',image?label:label+' · '+status.textContent);
         button.disabled=!image;

@@ -3,21 +3,14 @@ BalloonPop.Modes=(()=>{
   const unit=86400000;
   const today=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/unit;
   const first=Date.UTC(2026,0,1)/unit;
-  const format=(day,lang)=>new Date(day*unit).toLocaleDateString(lang==='ru'?'ru-RU':'en-GB',
+  const format=(day,lang)=>new Date(day*unit).toLocaleDateString(lang==='en'?'en-GB':lang,
     {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-  const rules=[
-    ['Золотая лихорадка','Только золото и бомбы.','Gold rush','Only gold and bombs.',6000,0],
-    ['Невесомость','Медленный поток. Собирайте цепочки взрывов.','Weightless','Slow balloons. Link the blasts.',4200,1],
-    ['Бесконечная гроза','Ловите молнии, когда экран заполнен.','Thunderstorm','Tap lightning when the screen is full.',5400,4],
-    ['Великаны и крохи','Размеры шаров чередуются.','Big and small','Alternating balloon sizes.',3800,3],
-    ['Разгон','Новые шары летят всё быстрее.','Acceleration','New balloons get faster over time.',3900,2],
-    ['Фестиваль','Много шаров, ни одной бомбы.','Festival','A dense stream without bombs.',6900,4],
-    ['Последний шанс','Сложное испытание. Всего одна жизнь!','Last chance','Hard challenge. Only one life!',3500,0]
-  ];
+  // Daily goals and worlds are independent of the language in which they are played.
+  const rules=[[6000,0],[4200,1],[5400,4],[3800,3],[3900,2],[6900,4],[3500,0]];
   function challenge(day){
     const kind=(day+3)%7;
-    const [ru,info,en,description,goal,world]=rules[kind];
-    return {day,kind,ru,en,info,description,goal,world};
+    const [goal,world]=rules[kind];
+    return {day,kind,goal,world};
   }
   // One independent stream per balloon. Popping and particle effects cannot change future spawns.
   function randomFor(day,index){

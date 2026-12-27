@@ -1,12 +1,21 @@
 <p align="center">
-  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=en"><img src="docs/quiet-snow.png" width="100%" alt="Balloon Pop · Quiet Snow · Beta 1"></a>
+  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/"><img src="docs/quiet-snow.png" width="100%" alt="Balloon Pop · Quiet Snow · Beta 2"></a>
 </p>
 
 <h3 align="center">
-  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=en">▶ Play in browser</a> &nbsp;·&nbsp;
-  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.1/Balloon-Pop-Beta-1.html">↓ Download offline</a> &nbsp;·&nbsp;
+  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/">▶ Play in browser</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.2/Balloon-Pop-Beta-2.html">↓ Download Beta 2</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/tag/v1.0.0-beta.2">Release notes</a> &nbsp;·&nbsp;
   <a href="README.ru.md">По-русски</a>
 </h3>
+
+## Beta 2 · Play in your language
+
+[Русский](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ru) · [English](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=en) · [Français](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=fr) · [Español](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=es) · [Português (Brasil)](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=pt) · [简体中文](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=zh) · [日本語](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ja) · [한국어](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ko)
+
+On first launch, Balloon Pop checks your browser’s language settings. Use the **globe beside the graphics switch** to change languages instantly. Your choice is saved separately from your stars and records. All eight languages work offline too.
+
+The translations cover all 25 level objectives, in-game tips, daily challenges, the Workshop, the shop and all 12 winter quests. [Preview the language menu](docs/languages-en.png).
 
 **How long can you leave a lightning balloon floating?** Tap it now and you might catch three balloons. Give it another second and you could light up the whole sky. In *Balloon Pop*, timing matters as much as aim.
 
@@ -42,15 +51,17 @@ You can earn **all five stars in one run**. Most rounds finish as soon as you re
 
 ## Play the beta
 
-- **Online** · [English](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=en) or [Русский](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ru). Use a mouse or a touchscreen. No account needed.
-- **Offline** · [Download the single HTML file](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.1/Balloon-Pop-Beta-1.html) (about 32 MiB) and open it in a desktop browser. Art, music and sound effects are included.
+- **Online** · [Open the game](https://likeohnomore.github.io/Balloon-Pop-Beta/) and use a mouse or a touchscreen. No account needed.
+- **Offline** · [Download the single HTML file](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.2/Balloon-Pop-Beta-2.html) (about 32 MiB) and open it in a desktop browser. Art, music and sound effects are included.
 - **Saves** · Progress stays in this browser on this device. The website and the downloaded file have separate saves. Clearing site data removes local progress.
 - **Boosts** · The campaign is playable without them. The shop simulates purchases and ads. No money changes hands and no real ads play.
 
-**How did your round go?** [Send feedback](https://github.com/likeohnomore/Balloon-Pop-Beta/issues/new) in English or Russian. Include the level, your device and browser, and what happened. A screenshot helps if a goal or a star felt unfair.
+**How did your round go?** [Send feedback](https://github.com/likeohnomore/Balloon-Pop-Beta/issues/new). For translation issues, tell us the language and share a screenshot. For gameplay issues, include the level, your device and browser, and what happened.
 
 <details>
 <summary><strong>Run from source and build the offline edition</strong></summary>
+
+To preview a language, append `?lang=fr` to the game URL. Supported codes are `ru`, `en`, `fr`, `es`, `pt`, `zh`, `ja` and `ko`. The game checks the link, saved choice, platform and browser preferences in that order, then falls back to English. The offline build includes all [dictionaries](src/locales). Run `node --test tests/localization.cjs` to check translations for missing entries and placeholders.
 
 Open `index.html` in a browser or serve the repository root with a static web server. To rebuild the offline edition, run this command from the root with Node.js installed.
 
@@ -58,7 +69,7 @@ Open `index.html` in a browser or serve the repository root with a static web se
 node build.cjs
 ```
 
-The build produces `dist/Balloon-Pop-Beta-1.html` and refreshes `local-audio.js` for direct file access. It uses only built-in Node.js modules.
+The build produces `dist/Balloon-Pop-Beta-2.html` and refreshes `local-audio.js` for direct file access. It uses only built-in Node.js modules.
 
 </details>
 

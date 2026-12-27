@@ -2,11 +2,11 @@
 // a frozen, zero-life round. No shop action consumes a boost on the player's behalf.
 BalloonPop.Boosts=options=>{
   'use strict';
-  const {progress,local,icon,boostName,retro,blocked,upgraded,rescued,decline}=options;
+  const {progress,language,icon,boostName,retro,blocked,upgraded,rescued,decline}=options;
   const $=id=>document.getElementById(id);
   const dialog=$('boostPicker'),seconds=5,pack=BalloonPop.Progress.packSize;
   const set=(id,text)=>{$(id).textContent=text;};
-  const back=local('Назад','Back'),cancel=local('Отмена','Cancel');
+  let t;
   let context,view,origin,clipFrame,pressed,armTimer;
   // The field consumes pointerdown, but mobile browsers can send its click
   // to a newly opened button under the finger. Only a fresh press may act.
@@ -44,13 +44,13 @@ BalloonPop.Boosts=options=>{
     const {result:g,award}=context,n=progress.available('errors');
     const change=g.rating+' → '+award+' ★';
     $('upgradeStars').innerHTML=Array.from({length:5},(_,i)=>icon('star',i>=award?'off':i>=g.rating?'added':'')).join('');
-    set('upgradeCost',n?local('Зарядов останется · ','Charges left after use · ')+(n-1):
-      local('Зарядов нет. Можно получить в магазине.','Out of charges. Get one in the shop.'));
-    set('useNow',n?local('Применить за 1 заряд','Use 1 charge'):local('Получить буст','Get a boost'));
-    set('skipBoost',local('Оставить ','Keep ')+g.rating+' ★');
+    set('upgradeCost',n?t.ui.chargesLeft+(n-1):
+      t.ui.emptyStock);
+    set('useNow',n?t.ui.useCharge:t.ui.getBoost);
+    set('skipBoost',t.ui.keepStars.replace('{n}',g.rating));
     show('boostReview',boostName('errors')+' · '+change,
-      (g.precision?local('Черепа и шары без ★','Skulls and non-star hits'):local('Попадания по черепам','Skull hits'))+
-      local('. Ошибки для звёзд · ','. Errors for stars · ')+g.mistakes+' → '+g.discountedErrors,
+      (g.precision?t.ui.starHits:t.ui.skullHits)+
+      t.ui.ratingErrors+g.mistakes+' → '+g.discountedErrors,
       receipt);
   }
   function rescue(receipt=''){
@@ -59,47 +59,46 @@ BalloonPop.Boosts=options=>{
     // At zero lives a final has a provisional value of zero. Rescue keeps the score.
     // A skull resets the current streak, but not the best one earned this round.
     const final=g.config.task==='survive';
-    const label=g.manual?local('Лучшая серия','Best streak'):options.missions[g.config.task][0];
+    const label=g.manual?t.comboBest:t.missions[g.config.task][0];
     const goal=label+' '+(final?g.score:g.value)+' / '+g.target;
     const notes=[];
-    if(g.manual)notes.push(local('Серия начнётся с нуля.','The streak starts over.'));
+    if(g.manual)notes.push(t.ui.resetStreak);
     if(forRecord){
-      notes.push(local('На карте останется '+saved+' ★.','You keep '+saved+' ★ on the map.'));
+      notes.push(t.ui.mapStars.replace('{n}',saved));
       // Ordinary goals can end the attempt before a higher record is possible.
       notes.push(!final&&progress.best(g.level)>=g.target?
-        local('Продолжить для тренировки?','Continue for practice?'):
-        local('Продолжить ради рекорда?','Play on for a new best?'));
-    }else if(final)notes.push(local('Сохраните жизнь до конца.','Stay alive until time runs out.'));
+        t.ui.practiceAsk:
+        t.ui.recordAsk);
+    }else if(final)notes.push(t.ui.surviveTime);
     $('heartStock').innerHTML=icon('heart')+'<span>'+boostName('heart')+' ×'+n+'</span>';
-    set('rescueLimit',local('Вернётся 1 жизнь. За попытку максимум 3 ★.',
-      'Restore 1 life. Up to 3 ★ this round.'));
+    set('rescueLimit',t.ui.rescue);
     set('rescueNote',notes.join(' '));
     $('rescueNote').hidden=!notes.length;
     $('useHeart').className=forRecord?'secondary':'primary';
     $('skipHeart').className=forRecord?'primary':'secondary';
-    set('useHeart',n?local('Продолжить за 1 ♥','Continue for 1 ♥'):local('Получить сердце','Get a heart'));
-    set('skipHeart',local('Завершить попытку','End attempt'));
-    show('boostRescue',local('Жизни закончились','Out of lives'),
-      goal+' · '+Math.ceil(g.time)+local(' с · пауза',' s · paused'),receipt);
+    set('useHeart',n?t.ui.useHeart:t.ui.getHeart);
+    set('skipHeart',t.ui.end);
+    show('boostRescue',t.lost,
+      goal+' · '+Math.ceil(g.time)+t.ui.paused,receipt);
   }
   function moreTime(receipt=''){
     const g=context.time,n=progress.available('time'),next=g.timeOffer;
     if(!next){close();decline();return;}
     $('timeStock').innerHTML=icon('time')+'<span>'+boostName('time')+' ×'+n+'</span>';
-    set('timeRule',g.rating?local('Уже есть ','You keep ')+g.rating+local(' ★. Эти звёзды сохранятся.',' ★ even if you miss.'):
-      local('Продолжите с того же места.','Resume right where you stopped.'));
-    set('useTime',n?local('Ещё 5 с за 1 заряд','Play 5 s for 1 charge'):local('Получить буст','Get a boost'));
-    set('skipTime',g.rating?local('Оставить ','Keep ')+g.rating+' ★':local('Завершить попытку','End attempt'));
-    show('boostTime',local('Время вышло','Time’s up'),
-      local('До ','For ')+next.stars+' ★ · '+(g.manual?g.combo:g.value)+' / '+next.goal+
-      local(' · осталось ',' · need ')+next.need+(g.manual?local(' подряд',' in a row'):''),receipt);
+    set('timeRule',g.rating?t.ui.keepTime.replace('{n}',g.rating):
+      t.ui.resumeTime);
+    set('useTime',n?t.ui.useTime:t.ui.getBoost);
+    set('skipTime',g.rating?t.ui.keepStars.replace('{n}',g.rating):t.ui.end);
+    show('boostTime',t.out,
+      t.ui.forStars+next.stars+' ★ · '+(g.manual?g.combo:g.value)+' / '+next.goal+
+      t.ui.needMore+next.need+(g.manual?t.ui.inRow:''),receipt);
   }
   const kinds=['heart','time','errors'];
   function stock(added=false){
     return kinds.map(k=>{
       const qty=added?'+'+pack:'×'+progress.available(k);
-      const note=k==='heart'?local('Нет жизней','Out of lives'):k==='time'?local('Чуть не успели','Near a goal'):
-        local('Спишет до 5 ошибок для ★','Forgive up to 5 errors for ★');
+      const note=k==='heart'?t.ui.noLives:k==='time'?t.ui.nearGoal:
+        t.ui.forgive;
       return '<span><b>'+icon(k==='errors'?'star':k)+qty+'</b>'+boostName(k)+
         (added?'':'<small>'+note+'</small>')+'</span>';
     }).join('');
@@ -107,40 +106,38 @@ BalloonPop.Boosts=options=>{
   function shop(receipt=''){
     $('storeStock').innerHTML=stock();
     const n=progress.untilRefill;
-    set('refill',local('Бесплатно по 1 заряду через '+n+' '+BalloonPop.Briefing.form(n,'попытку','попытки','попыток')+' в кампании.',
-      'One of each free in '+n+(n===1?' campaign attempt.':' campaign attempts.')));
+    set('refill',t.plural(t.ui.refill,n));
     const card=$('showPack');
-    card.querySelector('b').textContent=local('Купить пакет','Buy a pack');
-    card.querySelector('small').textContent=local('По '+pack+' зарядов каждого буста','Get '+pack+' of each boost');
-    set('videoLabel',local('1 заряд за рекламу · ','1 charge per ad · ')+seconds+local(' с',' s'));
+    card.querySelector('b').textContent=t.ui.buyPack;
+    card.querySelector('small').textContent=t.ui.pack.replace('{n}',pack);
+    set('videoLabel',t.ui.adCharge+seconds+(' '+t.sec));
     const only=origin===review?'errors':origin===rescue?'heart':origin===moreTime?'time':'';
     for(const kind of kinds){
       const button=$(kind==='heart'?'watchHeart':kind==='time'?'watchTime':'watchErrors');
       button.hidden=!!only&&kind!==only;
       button.querySelector('span').textContent=boostName(kind);
     }
-    set('storeBack',origin===shop?local('Готово','Done'):back);
-    show('boostStore',local('Магазин бустов','Boost shop'),
-      local('Демо · Без списания денег и реальной рекламы.','Demo · No real payments or ads.'),receipt);
+    set('storeBack',origin===shop?t.ui.done:t.ui.back);
+    show('boostStore',t.ui.boostShop,
+      t.ui.demo,receipt);
   }
   function packPreview(){
     $('packItems').innerHTML=stock(true);
-    set('confirmPack',local('Подтвердить покупку','Confirm purchase'));
-    set('cancelPack',cancel);
-    show('boostPack',local('Пакет бустов','Boost pack'),
-      local('Тестовая покупка. Деньги не спишутся.','Test purchase. No money will be charged.'));
+    set('confirmPack',t.ui.confirm);
+    set('cancelPack',t.ui.cancel);
+    show('boostPack',t.ui.packTitle,
+      t.ui.testPurchase);
   }
   function grant(source,kind){
     const ok=progress.grantDemo(source,kind);
-    const gained=source==='pack'?local('Начислено по '+pack+' зарядов','+'+pack+' of each boost'):
-      boostName(kind)+local(' · +1 заряд',' · +1 charge');
-    origin(ok?'✓ '+gained:local('Запас полон','Stock full'));
+    const gained=source==='pack'?t.ui.added.replace('{n}',pack):
+      boostName(kind)+t.ui.charge;
+    origin(ok?'✓ '+gained:t.ui.full);
   }
   function video(kind){
-    set('cancelClip',local('Прервать просмотр','Stop watching'));
-    show('boostVideo',local('Деморолик','Demo ad'),
-      local('Досмотрите до конца, чтобы получить один заряд «','Watch to the end for one “')+
-      boostName(kind)+local('».','” charge.'));
+    set('cancelClip',t.ui.stopAd);
+    show('boostVideo',t.ui.ad,
+      t.ui.watch.replace('{name}',boostName(kind)));
     const art=BalloonPop.Art,tiles=[...$('clipScene').children];
     for(const [i,canvas] of tiles.entries())
       art.sample(canvas,i===1?(kind==='heart'?'heart':kind==='time'?'ice':'gold'):'normal',retro(),i*2);
@@ -151,12 +148,12 @@ BalloonPop.Boosts=options=>{
       if(!dialog.open||view!=='boostVideo')return;
       if(!blocked()&&!document.hidden)played+=Math.max(0,Math.min(120,now-last));
       last=now;
-      const t=played/(seconds*1000);
-      if(t>=1)return grant('video',kind);
-      $('clipProgress').value=t;
-      set('clipTime',Math.ceil(seconds*(1-t))+local(' с',' s'));
+      const ratio=played/(seconds*1000);
+      if(ratio>=1)return grant('video',kind);
+      $('clipProgress').value=ratio;
+      set('clipTime',Math.ceil(seconds*(1-ratio))+(' '+t.sec));
       if(!art.reduced)tiles.forEach((canvas,i)=>{
-        const lift=Math.sin(t*Math.PI*4+i*2)*9;
+        const lift=Math.sin(ratio*Math.PI*4+i*2)*9;
         canvas.style.transform='translateY('+lift+'px) rotate('+lift*.7+'deg)';
       });
       clipFrame=requestAnimationFrame(update);
@@ -203,6 +200,7 @@ BalloonPop.Boosts=options=>{
   on('storeBack','boostStore',goBack);
   return request=>{
     if(dialog.open)return;
+    t=language();
     progress.readDemo();
     const award=request.result?progress.boostOffer(request.result):0;
     origin=request.shop?shop:request.rescue?.canRevive?rescue:request.time?.timeOffer?moreTime:award?review:null;

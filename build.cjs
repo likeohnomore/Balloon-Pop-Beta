@@ -42,6 +42,6 @@ if (/<script\b[^>]*\bsrc=|<link rel="stylesheet"/i.test(offline)) throw Error('M
 
 fs.mkdirSync('dist', {recursive:true});
 fs.writeFileSync('local-audio.js', audio);
-const file = 'dist/Balloon-Pop-Beta-1.html';
+const file = 'dist/Balloon-Pop-Beta-2.html';
 fs.writeFileSync(file, offline);
 console.log(file, fs.statSync(file).size, 'bytes');

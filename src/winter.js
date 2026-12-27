@@ -3,47 +3,24 @@ BalloonPop.Winter=(()=>{
   const start=Date.UTC(2026,11,15)/86400000,end=Date.UTC(2027,0,15)/86400000;
   const active=day=>day>=start&&day<end;
   const chapters=[
-    {goal:12,ball:'gold',key:'effect',id:5,
-      name:['Звёзды','Stars'],prize:['Снежинки','Snowflakes'],
-      hint:['Лопните 12 золотых шаров со звездой.','Pop 12 gold star balloons.'],
-      where:['Хлопок','Pop effect'],world:0},
-    {goal:8,ball:'frozen',key:'material',id:8,
-      name:['Лёд','Ice'],prize:['Леденец','Candy cane'],
-      hint:['Лопните 8 шаров со щитом. Первое нажатие снимает броню, второе лопает шар.','Pop 8 shield balloons. Tap once to break the armor, then again to pop.'],
-      where:['Материал','Material'],world:3},
-    {goal:22,ball:'bolt',
-      name:['Гирлянда','Lights'],prize:['Полярная ночь','Polar night'],
-      hint:['Оставьте шары на экране. Когда их станет много, нажмите на ⚡. Поразите так 22 шара.','Let balloons gather, then tap ⚡. Hit 22 other balloons with lightning.'],
-      where:['Локация Zen','Zen scenery'],world:4},
-    {goal:6,ball:'heart',world:1,name:['Почта','Mail'],
-      hint:['Доставьте 6 сердец. Ловите их даже с полным запасом жизней.','Catch 6 hearts, even with full lives.']},
-    {goal:21,ball:'rocket',world:2,name:['Фейерверк','Firework'],
-      hint:['Нажмите на фейерверк в группе шаров. Он заденет до трёх соседей. Всего заденьте 21 шар.','Tap a firework in a group. It hits up to three nearby balloons. Hit 21 in total.']},
-    {goal:18,ball:'normal',world:0,key:'effect',id:6,name:['Хоровод','Streak'],
-      hint:['Сделайте 18 точных нажатий подряд. Промах или череп прервёт серию.','Land 18 taps in a row. A miss or skull breaks the streak.'],
-      where:['Хлопок','Pop effect'],prize:['Бенгальские огни','Sparklers']},
-    {goal:18,ball:'ice',world:3,name:['Мороз','Frost'],
-      hint:['Лопните снежинку. Пока действует ❄, лопните в сумме 18 шаров. Каждое замедление длится 3,5 с.','Snowflakes slow balloons for 3.5 s. Pop 18 balloons across all slowdowns.']},
-    {goal:12,ball:'neon',world:1,name:['Вьюга','Blizzard'],
-      hint:['Лопните 12 шаров с ромбом. Ветер сносит их в сторону.','Pop 12 balloons with a diamond. Wind pushes them sideways.']},
-    {goal:18,ball:'frozen',world:2,key:'material',id:9,name:['Витраж','Mosaic'],
-      hint:['Соберите 18 шаров со звёздами или ледяной бронёй.','Pop 18 gold or frozen balloons in total.'],
-      where:['Материал','Material'],prize:['Иней','Rime']},
-    {goal:16,ball:'pulse',world:4,name:['Вспышки','Bursts'],
-      hint:['Дождитесь шаров рядом с меткой взрыва. Нажмите на неё. Заденьте 16 соседей.','Let balloons gather near a blast, then tap it. Hit 16 neighbours in total.']},
-    {goal:4200,ball:'gold',world:0,name:['Ярмарка','Fair'],
-      hint:['Наберите 4 200 очков. Сохраняйте серию и запускайте фейерверки.','Score 4,200 points. Keep your combo and launch fireworks.']},
-    {goal:36,ball:'bolt',world:4,name:['Куранты','Midnight'],
-      hint:['Лопните 36 шаров со звездой или щитом. Молнии тоже засчитывают эти цели.','Pop 36 gold or frozen balloons in total. Lightning can collect them too.'],
-      where:['Тема круглый год','Year-round theme'],prize:['Новый год','Winter holidays']}
+    {index:0,goal:12,ball:'gold',world:0,key:'effect',id:5},
+    {index:1,goal:8,ball:'frozen',world:3,key:'material',id:8},
+    {index:2,goal:22,ball:'bolt',world:4},
+    {index:3,goal:6,ball:'heart',world:1},
+    {index:4,goal:21,ball:'rocket',world:2},
+    {index:5,goal:18,ball:'normal',world:0,key:'effect',id:6},
+    {index:6,goal:18,ball:'ice',world:3},
+    {index:7,goal:12,ball:'neon',world:1},
+    {index:8,goal:18,ball:'frozen',world:2,key:'material',id:9},
+    {index:9,goal:16,ball:'pulse',world:4},
+    {index:10,goal:4200,ball:'gold',world:0},
+    {index:11,goal:36,ball:'bolt',world:4}
   ];
   const complete=(records,i)=>records[i]>=chapters[i].goal;
   function level(records){
     const first=chapters.findIndex((_,i)=>!complete(records,i));
     return first===-1?chapters.length:first;
   }
-  const groups=[['Ёлка желаний','Подарки','Снежная тропа','До полуночи'],
-    ['Wishing Tree','Presents','Snow trail','To midnight']];
   // Repeatable spawn patterns keep enough targets even on a narrow phone.
   const patterns=[
     'gold normal normal normal','frozen normal normal normal normal',
@@ -143,5 +120,5 @@ BalloonPop.Winter=(()=>{
       if(hit)this.gathered=Math.min(n+1,this.winter.goal);
     }
   }
-  return {active,start,end,chapters,groups,complete,level,Session};
+  return {active,start,end,chapters,complete,level,Session};
 })();

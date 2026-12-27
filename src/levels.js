@@ -3,11 +3,11 @@ const BalloonPop = (() => {
   'use strict';
   const gate = 12;
   const worlds = [
-    {ru:'Солнечная долина', en:'Sunny Valley', speed:.84, interval:1.04, bombs:1},
-    {ru:'Морское побережье', en:'Seaside', speed:.95, interval:.96, bombs:1},
-    {ru:'Большой город', en:'Big City', speed:1.03, interval:.88, bombs:2},
-    {ru:'Снежные горы', en:'Snowy Peaks', speed:1.12, interval:.82, bombs:2},
-    {ru:'Ночной фестиваль', en:'Night Festival', speed:1.20, interval:.76, bombs:2}
+    {speed:.84, interval:1.04, bombs:1},
+    {speed:.95, interval:.96, bombs:1},
+    {speed:1.03, interval:.88, bombs:2},
+    {speed:1.12, interval:.82, bombs:2},
+    {speed:1.20, interval:.76, bombs:2}
   ];
   // Базовый порог и четыре улучшения. В финалах мира требуется дожить до конца.
   const table = [

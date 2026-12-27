@@ -2,87 +2,29 @@
 BalloonPop.Briefing=(()=>{
   'use strict';
   const {Art}=BalloonPop;
-  const number=(n,en)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,en?',':'\u00a0');
-  function form(n,one,few,many){
-    if(n%100>=11&&n%100<=14)return many;
-    return n%10===1?one:n%10>=2&&n%10<=4?few:many;
-  }
-  const slowTime=(s,en)=>s>3?(en?'3.5':'3,5'):Math.ceil(s);
-  // One description feeds the tile, briefing, guide and pause. The shorter
-  // map line avoids squeezing action text into the space next to the clock.
-  function campaign(cfg,saved,en){
+  const slowTime=(s,copy)=>s>3?copy.decimal(3.5):Math.ceil(s);
+  // One goal feeds the map, briefing, guide and pause. Diamonds use their own
+  // targets and always require survival, even on a regular score level.
+  function campaign(cfg,saved,t){
     const {task,goals,extra}=cfg;
-    const say=(ru,eng)=>en?eng:ru;
     const diamond=saved===5,[kind,required]=extra;
-    const n=diamond?required:goals[4],v=number(n,en);
-    const gold=task==='gold',b=form(n,'шар','шара','шаров');
+    const n=diamond?required:goals[4],v=t.number(n);
+    let scene=task,key=task==='ice'&&cfg.cold?'cold':task;
     if(diamond){
-      let scene,goal,tip;
       if(kind==='clean'){
-        scene=gold?'goldStreak':'chain';
-        goal=say(v+' '+form(n,'попадание','попадания','попаданий')+' подряд'+(gold?' по ★':''),
-          'Land '+v+(gold?' star taps':' taps')+' in a row');
-        tip=gold?say('Ловите только ★. Пропускать можно. Промах или череп прервёт серию.',
-          'Only tap ★. Skips are safe. A miss or skull breaks the streak.'):
-          say('Каждое нажатие с хлопком даёт один шаг. Пропускать можно. Промах или череп прервёт серию.',
-          'Each tap that pops a balloon counts once. Skips are safe. A miss or skull resets the streak.');
+        scene=task==='gold'?'goldStreak':'chain';
+        key=task==='gold'?'starStreak':'clean';
       }else if(kind==='points'){
-        scene='score';
-        goal=say('Наберите '+v+' очков','Score '+v+' points');
-        tip=say('Все очки в зачёт. Лопайте шары подряд и запускайте каскады.',
-          'All points count. Keep a combo going and trigger chain reactions.');
+        scene='score';key='anyScore';
       }else{
-        scene='pops';
-        goal=say('Лопните '+v+' '+b,'Pop '+v+' balloons');
-        tip=task==='gust'?say('Лопайте и в штиль, и на ветру. Каскады тоже в зачёт.',
-          'Pop in calm air or wind. Chain reactions count too.'):
-          say('Подходят любые шары без черепа. В каскаде считается каждый шар.',
-          'Skip skulls. Every pop counts, including chain reactions.');
+        scene='pops';key=task==='gust'?'anyWind':'anyPop';
       }
-      goal='◆ '+goal;
-      const how=tip+say(' Доживите до конца.',' Survive to the end.');
-      return {scene,goal,map:goal,how,tip,diamond};
     }
-    const pop='Лопните '+v+' '+b,ball='Pop '+v+' balloons';
-    const rows={
-      score:[say('Наберите '+v+' очков','Score '+v+' points'),say('Очки','Points'),
-        say('Лопайте подряд для множителя до ×5. Промах или пропуск шара без черепа сбросит множитель.',
-          'Pop in a row for up to ×5. A miss or a non-skull balloon escaping resets the multiplier.')],
-      pops:[say(pop,ball),say('Шары','Balloons'),
-        say('В зачёт идёт каждый лопнувший шар. Взрыв может дать сразу несколько.',
-          'Each popped balloon counts. One blast can pop several at once.')],
-      gold:[say(pop+' со звездой','Pop '+v+' star balloons'),say('Только ★','Stars only'),
-        say('Нажимайте только на шары со звездой. Пропускать можно любые шары.',
-          'Tap only star balloons. You can let any balloon fly by.')],
-      chain:[say('Попадите '+v+' '+form(n,'раз','раза','раз')+' подряд','Land '+v+' taps in a row'),say('Серия','Streak'),
-        say('Одно нажатие с хлопком — один шаг. Пропускать можно. Промах или череп обрывает серию.',
-          'One step per tap. Skips are safe. A miss or skull breaks the streak.')],
-      survive:[say('Выживите и наберите '+v+' очков','Survive and score '+v+' points'),say('Финал · очки','Final points'),
-        say('Лопайте подряд для множителя до ×5. Набрав очки, сохраните хотя бы одну жизнь до конца.',
-          'Pop in a row for up to ×5. Once you reach the score, keep a life until time runs out.')],
-      gust:[say(pop+' на ветру',ball+' during gusts'),say('На ветру','In gusts'),
-        say('Лопайте шары, пока видны стрелки ветра. В штиль шары можно пропускать.',
-          'Pop balloons while the wind arrows show. You can skip balloons in calm air.')],
-      ice:[say(pop+' со снежинкой','Pop '+v+' snowflake balloons'),say('Снежинки','Snowflakes'),
-        cfg.cold?say('В зачёт идут только шары с ❄. Шары со щитом можно пропускать.',
-          'Only snowflakes count. Shield balloons can be skipped.'):
-          say('Лопайте шары с ❄ и в штиль, и на ветру.',
-          'Pop snowflakes in calm air or wind.')],
-      bonus:[say(pop+' со звездой или снежинкой','Pop '+v+' star or snowflake balloons'),say('★ или ❄','★ or ❄'),
-        say('Лопайте шары с ★ или ❄. Оба вида идут в общий зачёт.',
-          'Pop ★ or ❄ balloons. Both count towards one total.')],
-      slowPop:[say(pop+' во время замедлений',ball+' during slow motion'),say('С замедлением','In slow motion'),
-        say('Лопните ❄. Следующие 3,5 с каждый хлопок идёт в зачёт. Между замедлениями шары можно пропускать.',
-          'Pop a snowflake. Every pop counts for the next 3.5 s. You can skip balloons between slowdowns.')],
-      frozen:[say(pop+' со щитом','Pop '+v+' shield balloons'),say('Щиты','Shields'),
-        say('Нажмите на шар со щитом дважды или устройте взрыв рядом. Снять броню недостаточно.',
-          'Tap a shield balloon twice or blast nearby. Cracking armor alone does not count.')],
-      neon:[say('Лопните '+v+' '+form(n,'неоновый шар','неоновых шара','неоновых шаров'),'Pop '+v+' neon balloons'),
-        say('Неон','Neon'),say('Лопайте шары с ромбом в центре. Достаточно одного касания.',
-          'Pop balloons with a diamond. One tap is enough.')]
-    };
-    const [goal,short,tip]=rows[task];
-    return {scene:task,goal,map:short+' · '+v,how:tip,tip,diamond,goals};
+    const tip=t.tips[key];
+    const template=scene==='goldStreak'?t.starStreak:t.missions[scene][1];
+    const goal=(diamond?'◆ ':'')+t.plural(template,n,v);
+    if(diamond)return {scene,goal,map:goal,how:tip+' '+t.ui.surviveTime,tip,diamond};
+    return {scene,goal,map:t.map[task]+' · '+v,how:tip,tip,diamond,goals};
   }
   const winter=['gold','frozen','bolt','heart','rocket','chain','slowPop','blizzard','mosaic','pulse','fair','midnight'];
   const daily=['goldRush','scorePulse','scoreBolt','sizes','score','festival','survive'];
@@ -117,14 +59,14 @@ BalloonPop.Briefing=(()=>{
   };
   const clamp=x=>Math.max(0,Math.min(x,1));
   const ease=a=>a*a*(3-2*a);
-  function example(canvas,scene,retro,skin,lang,snow=false){
+  function example(canvas,scene,retro,skin,copy,snow=false){
     const c=canvas.getContext('2d'),[row,...steps]=scenes[scene],balls=row.split(' ');
     const areaPoints=['scorePulse','scoreBolt','fair'].includes(scene);
     const cascade=areaPoints||['pulse','bolt','rocket','midnight'].includes(scene);
     const group=['bolt','rocket','pulse','midnight'].includes(scene);
     const gust=scene==='gust',startTap=group?1.92:gust?1.84:.94;
     const taps=steps.map(([index,label],i)=>({index,time:startTap+i*1.04,
-      label:label.startsWith('step')?(lang?'Streak ':'Серия ')+label.slice(-1):label}));
+      label:label.startsWith('step')?copy.example[0]+' '+label.slice(-1):label}));
     // Animate, draw and count the very same neighbours. The launcher never counts.
     const neighbours=cascade?balls.flatMap((_,index)=>index===1?[]:[index]):[];
     const chain=neighbours.map((index,j)=>({time:startTap+.32+j*.12,index,
@@ -169,15 +111,15 @@ BalloonPop.Briefing=(()=>{
       if(windy||scene==='slowPop'){
         c.font='900 17px Arial';c.fillStyle=retro?'#155482':'#97edff';
         const pops=t>=3.02?2:t>=1.98?1:0;
-        c.fillText(scene==='slowPop'?(slow?'❄  '+slowTime(3.5-(t-.94),lang)+(lang?' s':' с')+'    ·    '+(lang?'Goal ':'В зачёт ')+pops:
-          (lang?'Tap ❄ to start':'Сначала лопните ❄')):
-          calm?(lang?'Wait for wind':'Ждите ветра'):gust||Math.cos(2*t-2.7)>0?'→ → →':'← ← ←',180,16);
+        c.fillText(scene==='slowPop'?(slow?'❄  '+slowTime(3.5-(t-.94),copy)+' '+copy.sec+'    ·    '+copy.example[1]+' '+pops:
+          copy.example[2]):
+          calm?copy.example[3]:gust||Math.cos(2*t-2.7)>0?'→ → →':'← ← ←',180,16);
       }
       if(group){
         c.font='900 16px Arial';c.fillStyle=retro?'#155482':'#97edff';
         const n=chain.filter(h=>t>=h.time).length;
-        c.fillText(t<1.32?(lang?'Wait for a group':'Подождите соседей'):
-          (lang?'Counted ':'В зачёт ')+n,180,16);
+        c.fillText(t<1.32?copy.example[4]:
+          copy.example[5]+' '+n,180,16);
         if(scene==='pulse'&&t>=1.32&&t<startTap)ring(x(1),y(1),99,colors[2]+'80',2);
       }
       if(cascade&&t>=startTap&&t<chain.at(-1).time+.08){
@@ -235,5 +177,5 @@ BalloonPop.Briefing=(()=>{
     if(Art.reduced)frame(startTap-.13);else tick(start);
     return ()=>cancelAnimationFrame(id);
   }
-  return {campaign,winter,daily,example,slowTime,form,number};
+  return {campaign,winter,daily,example,slowTime};
 })();

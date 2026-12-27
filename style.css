@@ -1484,3 +1484,28 @@ body:not(.retro) .ratingChecks .short b{color:#ffb6a6}
  #goalMode button{min-width:31px;height:31px}
  #goalMode:not([hidden])+#target #starGuide{font-size:10px}
 }
+
+/* Language selector, shared by both themes. */
+#menu .setting{display:flex;align-items:stretch;gap:.45rem}
+#menu #theme{flex:1;min-width:0}
+#languageOpen{font-size:max(11px,.9rem);background:var(--track);color:var(--ink);border-radius:var(--button);gap:.3em;padding:0 .65em;min-width:46px;margin-top:.32rem}
+#languageOpen svg{width:1.35em;height:1.35em;stroke-width:1.8}
+#languagePanel{position:fixed;inset:0;margin:auto;padding:1rem;width:min(94vw,420px);color:var(--ink)}
+#languagePanel::backdrop{background:#12102da8;backdrop-filter:blur(4px)}
+#languagePanel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+#languageHeading{font-size:max(18px,1.35rem)}
+#languageList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:max(.5rem,7px)}
+#languageList button{padding:.5em .35em;min-height:max(46px,3.2rem);line-height:1.3;font-size:clamp(14px,1rem,18px);
+  border:2px solid transparent;border-radius:var(--button);background:var(--track);color:var(--ink)}
+#languageList [aria-pressed=true]{background:var(--active);color:var(--lit);box-shadow:0 2px var(--deep)}
+#languageList [aria-pressed=true]::before{content:"✓"}
+:lang(zh) body:not(.retro),#languageList button:lang(zh){font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+:lang(ja) body:not(.retro),#languageList button:lang(ja){font-family:"Yu Gothic","Hiragino Kaku Gothic ProN",sans-serif}
+:lang(ko) body:not(.retro),#languageList button:lang(ko){font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+:is(:lang(zh),:lang(ko),:lang(ja)) :is(h2,h3,.primary){letter-spacing:normal}
+#choicesGrid b,#choicesGrid small{overflow-wrap:anywhere;max-width:100%}
+#launch #play.routeLink{font-size:max(12px,1.04rem);letter-spacing:0;line-height:1.04;text-wrap:balance}
+#menu #play.routeLink span{min-width:0}
+#menu #pickBoost{width:auto;min-width:30%;max-width:40%;padding-inline:.4em}
+#menu #pickBoost span{min-width:0}
+:is(:lang(zh),:lang(ja),:lang(ko)) :is(.tile b,#highScore){font-family:"Trebuchet MS","Segoe UI",sans-serif}

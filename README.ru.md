@@ -1,12 +1,21 @@
 <p align="center">
-  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ru"><img src="docs/tihiy-sneg.png" width="100%" alt="Balloon Pop · Тихий снег · Бета 1"></a>
+  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/"><img src="docs/tihiy-sneg.png" width="100%" alt="Balloon Pop · Тихий снег · Бета 2"></a>
 </p>
 
 <h3 align="center">
-  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ru">▶ Играть в браузере</a> &nbsp;·&nbsp;
-  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.1/Balloon-Pop-Beta-1.html">↓ Скачать для игры офлайн</a> &nbsp;·&nbsp;
+  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/">▶ Играть в браузере</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.2/Balloon-Pop-Beta-2.html">↓ Скачать Бету 2</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/tag/v1.0.0-beta.2">О релизе</a> &nbsp;·&nbsp;
   <a href="README.md">English</a>
 </h3>
+
+## Бета 2 · Играйте на своём языке
+
+[Русский](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ru) · [English](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=en) · [Français](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=fr) · [Español](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=es) · [Português (Brasil)](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=pt) · [简体中文](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=zh) · [日本語](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ja) · [한국어](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ko)
+
+При первом запуске игра подбирает язык по настройкам браузера. Нажмите **глобус рядом с выбором графики**, чтобы сменить язык без перезагрузки. Игра запомнит выбор, а звёзды и рекорды сохранятся. Все восемь языков доступны и без интернета.
+
+Переведены цели всех 25 уровней, подсказки во время игры, испытания дня, Мастерская, магазин и 12 зимних заданий. [Посмотреть меню выбора языка](docs/languages-ru.png).
 
 **Лопнуть шар с молнией сейчас или подождать?** Нажмёте сейчас — заденете пару шаров. Дадите им собраться — и одной молнией осветите всё небо. В *Balloon Pop* важно и метко попадать, и выбирать момент.
 
@@ -42,15 +51,17 @@
 
 ## Как играть в бету
 
-- **В браузере** · [На русском](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ru) или [на английском](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=en). Играйте мышью или касаниями. Регистрация не нужна.
-- **Без интернета** · [Скачайте один HTML-файл](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.1/Balloon-Pop-Beta-1.html) (около 32 МиБ) и откройте его в браузере на компьютере. Внутри уже есть графика, музыка и звуковые эффекты.
+- **В браузере** · [Откройте игру](https://likeohnomore.github.io/Balloon-Pop-Beta/) и играйте мышью или касаниями. Регистрация не нужна.
+- **Без интернета** · [Скачайте один HTML-файл](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.2/Balloon-Pop-Beta-2.html) (около 32 МиБ) и откройте его в браузере на компьютере. Внутри уже есть графика, музыка и звуковые эффекты.
 - **Сохранения** · Прогресс хранится в браузере на этом устройстве. У сайта и скачанного файла разные сохранения. Если очистить данные сайта, прогресс пропадёт.
 - **Бусты** · Кампанию можно пройти без них. Покупки и просмотр рекламы в магазине работают в деморежиме, без списаний и реальных рекламных роликов.
 
-**Как прошёл ваш раунд?** [Поделитесь впечатлениями](https://github.com/likeohnomore/Balloon-Pop-Beta/issues/new) на русском или английском. Укажите уровень, устройство и браузер. Если цель оказалась непонятной или звёзды посчитались странно, приложите скриншот.
+**Как прошёл ваш раунд?** [Поделитесь впечатлениями](https://github.com/likeohnomore/Balloon-Pop-Beta/issues/new). Если заметили неточность перевода, укажите язык и приложите снимок экрана. Для игровых ошибок укажите уровень, устройство и браузер.
 
 <details>
 <summary><strong>Запуск из исходников и сборка для игры без интернета</strong></summary>
+
+Для проверки добавьте к адресу игры `?lang=fr`. Поддерживаются коды `ru`, `en`, `fr`, `es`, `pt`, `zh`, `ja` и `ko`. Сначала игра учитывает параметр ссылки, затем сохранённый выбор, язык платформы и языки браузера. Если совпадений нет, включается английский. Словари [в папке locales](src/locales) входят в автономный файл. Команда `node --test tests/localization.cjs` проверяет их полноту и подстановку значений.
 
 Откройте `index.html` в браузере или запустите статический веб-сервер из корня проекта. Для повторной сборки автономной версии установите Node.js и выполните в папке проекта команду
 
@@ -58,7 +69,7 @@
 node build.cjs
 ```
 
-Сборка создаст `dist/Balloon-Pop-Beta-1.html` и обновит `local-audio.js` для локального запуска. Используются только встроенные модули Node.js.
+Сборка создаст `dist/Balloon-Pop-Beta-2.html` и обновит `local-audio.js` для локального запуска. Используются только встроенные модули Node.js.
 
 </details>
 

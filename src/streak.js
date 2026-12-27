@@ -12,8 +12,9 @@ BalloonPop.Streak=(()=>{
     ['UNSTOPPABLE!','#35eced','#0c68ed','#081a4a']
   ];
   const clamp=n=>Math.min(1,Math.max(0,n)),lifetime=1.32;
-  function paint(c,w,h,index,t,retro=false,reduced=false){
-    const [label,light,base,dark]=styles[index],count=tiers[index];
+  function paint(c,w,h,index,t,retro=false,reduced=false,salutes){
+    const [fallback,light,base,dark]=styles[index],count=tiers[index];
+    const label=salutes?.[index]||fallback;
     const ink=retro?'#49280d':dark, gold=retro?'#ffcd56':'#ffce44',paper=retro?'#ffe9a7':'#ffffff';
     c.clearRect(0,0,w,h);
     if(t<0||t>=lifetime)return;
@@ -86,7 +87,7 @@ BalloonPop.Streak=(()=>{
     c.fillStyle=ink;c.fillText(count,-.4,.4,32);
     c.restore();
   }
-  function show(el,g,retro){
+  function show(el,g,retro,salutes){
     const age=g.clock-g.saluteAt;
     if(!g.campaign||!g.hitRun||age<0||age>=lifetime){
       if(!el.hidden)el.hidden=true;return;
@@ -97,7 +98,7 @@ BalloonPop.Streak=(()=>{
     const dpr=Math.min(3,Math.max(2,window.devicePixelRatio||1)),w=Math.round(el.clientWidth*dpr),h=Math.round(el.clientHeight*dpr);
     if(!w||!h)return;
     if(el.width!==w||el.height!==h){el.width=w;el.height=h}
-    paint(el.getContext('2d'),w,h,i,age,retro,BalloonPop.Art.reduced);
+    paint(el.getContext('2d'),w,h,i,age,retro,BalloonPop.Art.reduced,salutes);
   }
   return {paint,show,styles,lifetime};
 })();
