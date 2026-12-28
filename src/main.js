@@ -39,6 +39,7 @@
   let continuous=false,lastWorld=-1;
   const scene=()=>winterFocus!=null?Winter.chapters[winterFocus].world*5:round?round.scene:extra==='zen'?calm.world*5:extra==='daily'?modes.challenge(dayNumber()).world*5:continuous?Flow.waveConfig(1).world*5:selected;
   const platform = new Platform(setBlock);
+  const graphics=new BalloonPop.Graphics();
   const field = new Art.Field($('field'));
   const scenery=new Scenery($('sky'),$('weather'));
   const motion=new BalloonPop.MenuMotion($('fadeSky'),Art.reduced);
@@ -93,6 +94,7 @@
     playing = active;
     platform.gameplay(active);
     if (active) {
+      graphics.reset();
       last = performance.now();
       frame = requestAnimationFrame(tick);
     } else cancelAnimationFrame(frame);
@@ -131,7 +133,9 @@
     $('storageNote').textContent = key ? t[key] : '';
     show('storageNote', Boolean(key));
   }
+  let warmKey='';
   function redraw() {
+    scenery.detail=field.detail=graphics.level;
     $('rewardFx')._layout=null;
     const menu = page==='menu' || page==='help';
     const snowy=winterScene();
@@ -142,6 +146,11 @@
     lastWorld=levels[scene()].world;
     scenery.drawClusters=null;
     if(menu){
+      const paint=[retro(),progress.choice('material'),!!snowy];
+      if(warmKey!==paint.join('/')){
+        warmKey=paint.join('/');
+        Art.warm(...paint);
+      }
       Art.logo($('brand'),retro());
       if(!snowy&&!retro())scenery.drawClusters=Art.decor($('decor'),false,document.querySelector('.choose').getBoundingClientRect(),
         $('brand').getBoundingClientRect());
@@ -164,7 +173,7 @@
     field.skin=progress.choice('material');
     field.effect=progress.choice('effect');
   }
-  function landscape(i,menu,duration=360){
+  function sceneSettings(i,menu){
     let winter=null;
     if(winterScene()||polarZen()){
       winter={tier:Math.min(3,winterTier()),variant:winterStyle,
@@ -173,8 +182,54 @@
     }
     const style=winter?winterStyle:progress.data.backdrop;
     const key=retro()?null:[winter?'winter':'regular',levels[i].world,style,!!winter?.polar,menu&&!!winter].join('/');
-    scenery.layout(i,retro(),menu,shop.stage(progress,levels[i].world),style,winter,
+    return {winter,style,key,stage:shop.stage(progress,levels[i].world)};
+  }
+  let pendingScene=null;
+  function landscape(i,menu,duration=360){
+    if(pendingScene){
+      pendingScene=null;
+      motion.clear();
+    }
+    const {winter,style,key,stage}=sceneSettings(i,menu);
+    scenery.endless=menu?continuous:!!round?.wave;
+    scenery.layout(i,retro(),menu,stage,style,winter,
       ()=>motion.beforeLayout($('sky'),key,duration));
+  }
+  // Prepare one successor on the unused transition canvas, while the
+  // current world is still visible. A resize or menu visit invalidates it.
+  function prepareScene(){
+    if(pendingScene||motion.fade||!scenery.painted)return;
+    const wave=round.wave+1,i=Flow.waveConfig(wave).world*5;
+    const {winter,style,key,stage}=sceneSettings(i,false);
+    const token=pendingScene={key,wave};
+    const width=scenery.w,height=scenery.h;
+    const file=!retro()&&BalloonPop.sceneryFile(style,levels[i].world,width>=height,!!winter);
+    function paint(){
+      if(pendingScene!==token)return;
+      if(file&&BalloonPop.sceneryImage(file,schedule)===null)return;
+      const next=new Scenery(motion.layer,null);
+      next.preparing={width,height};
+      next.detail=graphics.level;
+      next.layout(i,retro(),false,stage,style,winter);
+      next.refresh=null;
+      token.ready=next;
+    }
+    function schedule(){
+      if(pendingScene!==token)return;
+      if(window.requestIdleCallback)window.requestIdleCallback(paint,{timeout:850});
+      else setTimeout(paint,50);
+    }
+    schedule();
+  }
+  function changeScene(){
+    const next=pendingScene?.ready;
+    if(!next||pendingScene.wave!==round.wave||next.world!==lastWorld){
+      landscape(round.scene,false,0);
+      return;
+    }
+    motion.swap(scenery.base,pendingScene.key,graphics.level===0?1350:0);
+    pendingScene=null;
+    scenery.adopt(next);
   }
   function preview(now){
     const sec=tab===0?(Art.reduced?0:now/1000):Art.reduced?1.18:(now/1000)%1.9;
@@ -1549,33 +1604,36 @@
     start(i);
   }
   // Переход меняет только пейзаж. Таймер, шары и комбо идут непрерывно.
-  let preparedWave=0;
+  let lastHudAt=-Infinity;
   function updateWorld(){
     if(lastWorld!==round.config.world){
       lastWorld=round.config.world;
       document.body.classList.toggle('dark',round.config.night);
-      landscape(round.scene,false,1350);
+      changeScene();
     }
-    if(!retro()&&winterScene()&&round.wave%3===0&&round.time<5&&preparedWave!==round.wave){
-      preparedWave=round.wave;
-      const next=Flow.waveConfig(round.wave+1).world;
-      BalloonPop.sceneryImage(BalloonPop.sceneryFile(winterStyle,next,innerWidth>=innerHeight,true));
-    }
+    if(round.wave%3===0&&round.time<8)prepareScene();
   }
   function tick(now) {
     if (!playing) return;
+    const detail=graphics.observe(now-last);
+    field.quality(round,detail);
+    if(scenery.detail!==detail){
+      scenery.detail=detail;
+      scenery.run(true);
+    }
+    const animateStrings=detail!==2&&!retro()&&!Art.reduced;
     const before=round.wave;
     let dt=Math.min(.25, Math.max(0,(now-last)/1000));
     last=now;
     // Мелкие шаги сохраняют плавность порывов ветра и ускорения.
     if(round.daily){
       dailyClock+=dt;
-      while(dailyClock>=1/120&&!round.ended){round.step(1/120);dailyClock-=1/120;}
+      while(dailyClock>=1/120&&!round.ended){round.step(1/120,animateStrings);dailyClock-=1/120;}
       dt=0;
     }
     while (dt>0 && !round.ended) {
       const step=Math.min(1/120,dt);
-      round.step(step);
+      round.step(step,animateStrings);
       dt-=step;
     }
     if (round.ended) return end();
@@ -1590,8 +1648,9 @@
     scenery.wind=round.wind;
     scenery.busy=round.bursts.length>=12||round.waves.length>=12;
     field.draw(round,retro());
-    hud();
-    if(!round.zen&&!retro())BalloonPop.Special.rewards($('rewardFx'),pad,round,false,
+    if(before!==round.wave||now-lastHudAt>=32){hud();lastHudAt=now;}
+    if(detail===2)$('rewardFx').hidden=true;
+    else if(!round.zen&&!retro())BalloonPop.Special.rewards($('rewardFx'),pad,round,false,
       $('hearts').children[round.lives-1]||$('hearts'),$('points').textContent?$('points'):$('mission'));
     frame=requestAnimationFrame(tick);
   }
@@ -1605,6 +1664,8 @@
     $('brand').setAttribute('aria-label',document.title);
     all('[data-title]').forEach(el=>title(el,t[el.dataset.title]));
     all('[data-text]').forEach(el=>{el.textContent=t[el.dataset.text];});
+    $('lite').setAttribute('aria-label',t.lightGraphics);
+    $('lite').setAttribute('aria-description',t.lightHint);
     title($('field'),t.live);
     title($('languageOpen'),t.chooseLanguage+' · '+t.name);
     $('languageCode').textContent=t.lang.toUpperCase();
@@ -1677,6 +1738,16 @@
   $('languageClose').onclick=()=>$('languagePanel').close();
   progress = new Progress(platform, notifyStorage);
   await progress.init();
+  const setGraphics=light=>{
+    graphics.prefer(light);
+    $('lite').setAttribute('aria-checked',String(graphics.forced));
+  };
+  setGraphics(progress.load('.lite')===true);
+  $('lite').onclick=()=>{
+    setGraphics(!graphics.forced);
+    progress.store(graphics.forced,'.lite');
+    redraw();sync();
+  };
   openBoosts=BalloonPop.Boosts({progress,language:()=>t,icon,boostName,retro,blocked:()=>locks.size>0,
     upgraded(){lastHud='';showCampaignResult();},
     rescued(){
@@ -2003,7 +2074,7 @@
     }
     if(round.ended||round.winter&&round.won&&Art.reduced)return end();
     if(!record&&round.newBest)progress.rememberRun(round.score);
-    hud();
+    lastHudAt=-Infinity;
     // Coalesce rapid taps. Pause, page hide and the one-second checkpoint flush immediately.
     if((!extra||round.winter)&&!pendingSave)pendingSave=setTimeout(checkpoint,120);
   });

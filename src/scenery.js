@@ -28,7 +28,7 @@ BalloonPop.Scenery = (() => {
       this.update=this.update.bind(this);
     }
     run(yes){
-      yes=yes&&!reduced&&!this.retro;
+      yes=yes&&!reduced&&!this.retro&&(this.menu||this.detail!==2);
       if(this.active===yes)return;
       this.active=yes;
       if(yes){this.last=null;this.frame=requestAnimationFrame(this.update);}
@@ -38,7 +38,7 @@ BalloonPop.Scenery = (() => {
       if(!this.active)return;
       if(this.last===null)this.last=now;
       const dt=now-this.last;
-      if(dt>=(this.busy?100:this.illustrated&&!this.stage?60:32)) {
+      if(dt>=(this.detail===1&&!this.menu?110:this.busy?100:this.illustrated&&!this.stage?60:32)) {
         const elapsed=Math.min(.1,dt/1000);
         this.clock+=elapsed;
         this.last=now;
@@ -46,29 +46,38 @@ BalloonPop.Scenery = (() => {
       }
       this.frame=requestAnimationFrame(this.update);
     }
+    adopt(next){
+      this.refresh=null;
+      // Preserve the weather canvas, clock, wind and animation callback.
+      for(const name of ['base','stage','w','h','s','world','slot','menu','retro','color','winter','illustrated','painted'])
+        this[name]=next[name];
+      if(!this.preparing)this.animate();
+    }
     layout(level,retro,menu,stage=0,style=0,winter=null,before=null) {
       const refresh=this.refresh=()=>{
         if(this.refresh===refresh)this.layout(level,retro,menu,stage,style,winter,before);
       };
       const {world,slot}=BalloonPop.levels[level];
-      const {width:w,height:h}=this.base.getBoundingClientRect();
+      const {width:w,height:h}=this.preparing||this.base.getBoundingClientRect();
       if(!w||!h)return;
       // Do not resize (and thereby erase) a painted canvas while its successor
       // is decoding. The latest layout owns the only live refresh callback.
       const file=!retro&&BalloonPop.sceneryFile?.(style,world,w>=h,!!winter);
       const image=file?BalloonPop.sceneryImage(file,refresh):true;
       if(!image&&this.painted)return;
+      if(file&&image&&this.endless&&!winter)BalloonPop.prepareSheet(file);
       if(image!==null){
         before?.();
         this.painted=true;
       }
       this.stage=stage;
       const s=Math.max(.43,Math.min(w/580,h/740,1.8));
-      for(const canvas of [this.base,this.fx]){
+      for(const canvas of this.preparing?[this.base]:[this.base,this.fx]){
         const ratio=retro?1/Math.max(2,Math.round(4*s)):
-          Math.min(devicePixelRatio||1,canvas===this.fx&&!menu?1.25:2,2600/w,Math.sqrt(2200000/(w*h)));
+          Math.min(devicePixelRatio||1,this.detail===2&&!menu?1:canvas===this.fx&&!menu?1.25:2,2600/w,Math.sqrt(2200000/(w*h)));
         canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
-        const c=canvas.getContext('2d');c.scale(canvas.width/w,canvas.height/h);c.lineCap=c.lineJoin='round';
+        const c=canvas.getContext('2d',canvas===this.base?{willReadFrequently:true}:undefined);
+        c.scale(canvas.width/w,canvas.height/h);c.lineCap=c.lineJoin='round';
       }
       const pal=['#613c12','#945715','#cd821e','#efad32','#ffce58','#ffe993'];
       const color=(normal,i)=>retro?pal[i]:normal;
@@ -78,7 +87,7 @@ BalloonPop.Scenery = (() => {
       if(winter){
         this.illustrated=false;
         BalloonPop.WinterSky.paint(c,this);
-        this.animate();
+        if(!this.preparing)this.animate();
         return;
       }
       this.illustrated=!retro && BalloonPop.backgrounds?.(style,w,h,world,c,refresh);
@@ -117,7 +126,7 @@ BalloonPop.Scenery = (() => {
           rect(c,0,0,w,h*.65,glow);
         }
       }
-      this.animate();
+      if(!this.preparing)this.animate();
     }
     pixelCloud(c,x,y,s){
       scene(c,x,y,s,()=>{

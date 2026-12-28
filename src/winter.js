@@ -78,8 +78,8 @@ BalloonPop.Winter=(()=>{
       }
       if(this.chapter===5&&faults!==this.bombHits+this.emptyHits)this.streak=0;
     }
-    step(dt){
-      if(!this.won)return super.step(dt);
+    step(dt,animateStrings=true){
+      if(!this.won)return super.step(dt,animateStrings);
       // Let the winning bolt reach its last target before the result covers it.
       this.advanceEffects(dt);
       this.finishDelay-=dt;

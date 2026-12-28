@@ -94,7 +94,7 @@ test('Russian declension for levels, badge prices and refill attempts',()=>{
 test('The daily clock, winter reward and level link use the selected language',()=>{
   for(const code of codes){
     const t=language(code);
-    assert.match(t.ui.title,/4$/);
+    assert.match(t.ui.title,/5$/);
     assert.equal(t.duration(45),'45'+(['ko','ja'].includes(code)?'':'\u00a0')+t.sec);
     assert.doesNotMatch(t.ui.reward,/[{}]/);
     assert.notEqual(t.streakBest,t.comboBest);

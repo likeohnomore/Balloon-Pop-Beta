@@ -1799,3 +1799,15 @@ html[lang=ru] #menu #modes #endless{font-size:clamp(12px,.96rem,18px);white-spac
   #menu #launch:has(.scrollControl:not([hidden])) #pickBoost{width:32%;max-width:32%}
   #menu #launch:has(.scrollControl:not([hidden])) #play{font-size:12px}
 }
+
+#menu #lite{
+  width:100%;margin:5px 0 0;padding:5px 10px;display:flex;align-items:center;
+  justify-content:space-between;gap:8px;min-height:40px;height:auto;
+  color:var(--ink);background:var(--track);font-size:clamp(12px,.96rem,18px);
+  text-align:left;line-height:1.2;overflow-wrap:anywhere;border-radius:var(--button)
+}
+#lite i{display:flex;align-items:center;flex:none;width:36px;height:20px;
+  padding:2px;border-radius:12px;background:var(--soft);border:1px solid currentColor}
+#lite i::before{content:"";width:14px;height:14px;background:currentColor;border-radius:50%}
+#lite[aria-checked=true] i{justify-content:flex-end;color:#322052;background:#ffda65}
+.retro #lite i,.retro #lite i::before{border-radius:0}

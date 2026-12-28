@@ -513,7 +513,7 @@ BalloonPop.Round = (() => {
       }
       if(this.spawnIn<=0)this.spawn();
     }
-    step(dt){
+    step(dt,animateStrings=true){
       if(this.ended)return;
       const previous=this.elapsed;
       if(!this.zen)this.time=Math.max(0,this.time-dt);
@@ -545,7 +545,7 @@ BalloonPop.Round = (() => {
           b.y+=(p.y-b.y)*Math.min(1,weight*dt*9);
           if(p.left<=0)delete b.pull;
         }
-        Flow.flex(b,b.x-ox,b.y-oy,dt,gust);
+        if(animateStrings)Flow.flex(b,b.x-ox,b.y-oy,dt,gust);
         if(b.y< -b.r){
           this.balls.splice(i,1);
           if(this.campaign&&this.ratingRules&&this.config.required.includes(b.type)){

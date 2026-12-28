@@ -33,10 +33,25 @@ BalloonPop.MenuMotion = class {
     const changed=this.key!==null && key!==null;
     this.key=key;
     this.clear();
-    if(!changed||this.reduced||!this.layer.animate||!sky.width||!sky.height)return;
+    if(!duration||!changed||this.reduced||!this.layer.animate||!sky.width||!sky.height)return;
     const layer=this.layer;
     layer.width=sky.width;layer.height=sky.height;
-    layer.getContext('2d').drawImage(sky,0,0);
+    layer.getContext('2d',{willReadFrequently:true}).drawImage(sky,0,0);
+    this.reveal(duration);
+  }
+  swap(previous,key,duration){
+    const next=this.layer;
+    previous.id='fadeSky';
+    next.id='sky';
+    previous.before(next);
+    next.hidden=false;
+    this.layer=previous;
+    this.key=key;
+    if(key===null||this.reduced||!duration||!previous.animate)this.clear();
+    else this.reveal(duration);
+  }
+  reveal(duration){
+    const layer=this.layer;
     layer.hidden=false;
     const fade=this.fade=layer.animate([{opacity:1},{opacity:0}],
       {duration,easing:'ease-in-out',fill:'forwards'});

@@ -494,33 +494,65 @@ BalloonPop.Art = (() => {
     c.restore();
   }
 
-  // Share the paint of static bodies during dense scenes. Keep posture,
-  // strings and the position of every live target independent.
-  const frozenPaint=new Map();
-  function still(c,b,retro,skin,tail,snow=false){
-    const key=Number(retro)+'/'+skin+'/'+b.type+'/'+b.color;
-    let tile=frozenPaint.get(key);
-    if(!tile){
-      tile=document.createElement('canvas');
-      tile.width=tile.height=160;
-      const brush=tile.getContext('2d');
-      brush.lineCap=brush.lineJoin='round';
-      drawBall(brush,{type:b.type,color:b.color,x:80,y:72,r:60,phase:0},retro,false,0,skin,true);
-      if(frozenPaint.size>=24)frozenPaint.delete(frozenPaint.keys().next().value);
-      frozenPaint.set(key,tile);
+  // Cache only paint, never live coordinates. The fuse, intact ice, colour
+  // marks and the cracked shell must stay distinct even at minimum detail.
+  const bodies=new Map(), tileSize=192, tileRadius=48;
+  function body(b,retro,skin,night,snow){
+    const dark=night&&b.type==='bomb', tone=b.dangerTone||0;
+    const key=[+retro,retro?0:skin,b.type,b.color,tone,+!!b.shell,+dark,+!!snow].join('/');
+    let tile=bodies.get(key);
+    if(tile)return tile;
+    tile=document.createElement('canvas');
+    tile.width=tile.height=tileSize;
+    const brush=tile.getContext('2d',{willReadFrequently:true});
+    brush.lineCap=brush.lineJoin='round';
+    drawBall(brush,{type:b.type,color:b.color,x:tileSize/2,y:tileSize/2,r:tileRadius,
+      phase:0,dangerTone:tone,shell:b.shell,route:'sway'},retro,dark,0,skin,false,snow,true);
+    if(bodies.size>=32)bodies.delete(bodies.keys().next().value);
+    bodies.set(key,tile);
+    return tile;
+  }
+
+  let warming=0;
+  function warm(retro,skin,snow){
+    const ticket=++warming;
+    const list=BalloonPop.Round.colors.map(color=>({type:'normal',color}));
+    list.push({type:'bomb',color:'#303754'},{type:'gold',color:'#ffbd15'},
+      {type:'ice',color:'#65eaff'},{type:'heart',color:'#ee2265'},
+      ...Object.entries(BalloonPop.Round.powers).map(([type,color])=>({type,color})));
+    // No busy loop at launch. Discard old work when the theme changes.
+    function schedule(){
+      const work=()=>{
+        if(ticket!==warming||document.hidden)return;
+        body(list.shift(),retro,skin,false,snow);
+        if(list.length)schedule();
+      };
+      if(window.requestIdleCallback)window.requestIdleCallback(work,{timeout:350});
+      else setTimeout(work,60);
     }
-    const p=retro?null:BalloonPop.Flow.pose(b),k=b.r/60;
-    if(tail&&b.route)string(c,b,retro,p);
-    c.save();c.translate(b.x,b.y);
-    if(p&&!retro){
-      c.rotate(p.lean.value);
+    schedule();
+  }
+
+  function still(c,b,retro,skin,tail,snow=false,night=false,simple=false){
+    const tile=body(b,retro,skin,night,snow);
+    const p=retro||reduced||simple?null:BalloonPop.Flow.pose(b);
+    if(tail&&b.route&&b.type!=='bomb'){
+      if(simple){
+        const k=b.r/32;
+        c.strokeStyle=retro?lcd:'#18335599';c.lineWidth=1.65*k;
+        c.beginPath();c.moveTo(b.x,b.y+30*k);
+        c.quadraticCurveTo(b.x+7*k,b.y+51*k,b.x+Math.sin(b.phase)*6*k,b.y+78*k);
+        c.stroke();
+      }else string(c,b,retro,p);
+    }
+    const half=2*b.r;
+    if(p){
+      c.save();c.translate(b.x,b.y);c.rotate(p.lean.value);
       const sy=1+p.stretch.value;
       c.scale(1/sy,sy);
-    }
-    if(retro)c.imageSmoothingEnabled=false;
-    c.drawImage(tile,-80*k,-72*k,160*k,160*k);
-    if(snow&&!retro)snowCap(c,b,true);
-    c.restore();
+      c.drawImage(tile,-half,-half,2*half,2*half);
+      c.restore();
+    }else c.drawImage(tile,b.x-half,b.y-half,2*half,2*half);
   }
 
   function pop(c,b,age,retro,skin,zen,compact=false){
@@ -583,7 +615,7 @@ BalloonPop.Art = (() => {
    path(c,'M-8 -22 Q-3 -27 4 -24 M16 -21 Q18 -23 21 -20',null,'#9cc7ee',1.15);
    circle(c,-17,-28,1.6,'#fff');circle(c,8,-33,1.35,'#fff');c.restore()
   }
-  function drawBall(c,b,retro,night,t,skin=0,popping=false,snow=false) {
+  function drawBall(c,b,retro,night,t,skin=0,popping=false,snow=false,baking=false) {
     const {x,y,r,type}=b;
     const color=type==='bomb'&&!retro?(hazards[b.dangerTone]||hazards[0]):b.color;
     const p=retro||reduced?null:BalloonPop.Flow.pose(b);
@@ -594,7 +626,7 @@ BalloonPop.Art = (() => {
       glow.addColorStop(0,retro?'#ffdf7b':b.type==='bomb'?'#ff6481':b.color); glow.addColorStop(1,'#ffffff00');
       circle(c,x,y,a*r,glow);
     }
-    if(!popping&&b.route&&type!=='bomb')string(c,b,retro,p);
+    if(!popping&&!baking&&b.route&&type!=='bomb')string(c,b,retro,p);
     c.save();
     if(p&&!retro){
       c.translate(x,y);
@@ -719,12 +751,31 @@ BalloonPop.Art = (() => {
     c.restore();
   }
   class Field {
-    constructor(el) { this.el=el; }
+    constructor(el) { this.el=el;this.detail=0; }
     size(round) {
-      const {c,w,h}=context(this.el,2,1100000);
-      this.c=c; this.width=w; this.height=h;
+      const {width:w,height:h}=this.el.getBoundingClientRect();
+      this.width=w; this.height=h;
       round.resize(w,h);
-      c.scale(w/round.w,h/round.h);
+      this.resolution(round);
+    }
+    resolution(round) {
+      // Only the backing store changes with load. Keep the logical field
+      // and the CSS hit coordinates identical across quality changes.
+      const w=this.width,h=this.height;
+      if(!w||!h)return;
+      const limit=[2,1.5,1][this.detail];
+      const ratio=Math.min(limit,window.devicePixelRatio||1,3200/w,Math.sqrt(1100000/(w*h)));
+      const width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio));
+      if(this.el.width!==width)this.el.width=width;
+      if(this.el.height!==height)this.el.height=height;
+      const c=this.c=this.el.getContext('2d');
+      c.setTransform(width/round.w,0,0,height/round.h,0,0);
+      c.lineCap=c.lineJoin='round';
+    }
+    quality(round,detail){
+      if(detail===this.detail)return;
+      this.detail=detail;
+      this.resolution(round);
     }
     draw(g, retro) {
       const c=this.c;
@@ -737,30 +788,33 @@ BalloonPop.Art = (() => {
       if(shade&&!retro&&!reduced){
         c.fillStyle='rgba(10,14,44,'+(.32*shade)+')';c.fillRect(0,0,g.w,g.h);
       }
-      if(!retro){
+      // Keep hit-testing order identical to Round.input. Only the cost of
+      // the decoration changes during cascades or on a slow device.
+      const simple=this.detail===2;
+      const compact=simple||this.detail===1||g.balls.length>=10||g.bursts.length>=4;
+      if(retro)c.imageSmoothingEnabled=false;
+      if(!retro&&!simple){
         BalloonPop.Combo.backdrop(c,g,false);
         BalloonPop.Special.backdrop(c,g,false);
       }
-      const dense=g.bursts.length>=14;
       for(const {b,age} of g.bursts){
-        const compact=dense&&(b.type==='normal'||b.type==='gold');
         if(age<0){
-          if(compact)still(c,b,retro,this.skin,true,this.snow);
-          else drawBall(c,b,retro,g.config.night,g.elapsed,this.skin,false,this.snow);
+          still(c,b,retro,this.skin,true,this.snow,g.config.night,simple);
           continue;
         }
         if(retro||b.type!=='bomb')pop(c,b,age,retro,this.skin,g.zen,compact);
-        if(!retro&&b.type!=='normal')BalloonPop.Special.impact(c,b,age,false);
+        if(!retro&&(b.type==='bomb'||(!simple&&b.type!=='normal')))BalloonPop.Special.impact(c,b,age,false);
       }
-      if(!retro)for(const b of g.balls)trail(c,b,false,g.combo>=20);
-      for(const b of g.balls)if(g.layer(b)===0)drawBall(c,b,retro,g.config.night,g.elapsed,this.skin,false,this.snow);
-      for(const b of g.balls)if(g.layer(b)===1){
-        if(g.precision&&b.type==='normal')c.globalAlpha=.48;
-        if(g.balls.length>=24&&(b.type==='normal'||b.type==='gold'))still(c,b,retro,this.skin,true,this.snow);
+      if(!retro&&!compact)for(const b of g.balls)trail(c,b,false,g.combo>=20);
+      for(let layer=0;layer<=2;layer++)for(const b of g.balls){
+        if(g.layer(b)!==layer||b.y-b.r*2>=g.h)continue;
+        const decoy=g.precision&&b.type==='normal';
+        if(decoy)c.globalAlpha=.48;
+        if(retro||compact||(b.type==='normal'&&!this.skin))
+          still(c,b,retro,this.skin,true,this.snow,g.config.night,simple);
         else drawBall(c,b,retro,g.config.night,g.elapsed,this.skin,false,this.snow);
-        c.globalAlpha=1;
+        if(decoy)c.globalAlpha=1;
       }
-      for (const b of g.balls) if(g.layer(b)===2)drawBall(c,b,retro,g.config.night,g.elapsed,this.skin,false,this.snow);
       for(const w of g.waves)if(w.delay>0&&w.ghost)ripple(c,w,retro,this.skin);
       towers(c,g,retro,this.snow);
       if(g.wind){
@@ -773,13 +827,16 @@ BalloonPop.Art = (() => {
         c.restore();
       }
       // In long lightning chains shorten only the fading trail behind the leading arc.
-      const crowded=g.waves.length>24;
+      const crowded=g.waves.length>(compact?8:24);
       for(const w of g.waves)if(w.delay<=0&&(!crowded||w.type!=='bolt'||w.life>.22))
         ripple(c,w,retro);
-      if(!retro)for (const p of g.particles) {
+      const stride=simple?5:compact?2:1;
+      if(!retro)for(let i=0;i<g.particles.length;i+=stride){
+        const p=g.particles[i];
         if(p.delay>0)continue;
         c.globalAlpha=Math.min(1,p.life*3);
-        if(!retro&&!this.effect&&p.normal&&!g.zen)shard(c,p,this.skin);
+        if(simple)circle(c,p.x,p.y,p.r,p.color);
+        else if(!this.effect&&p.normal&&!g.zen)shard(c,p,this.skin);
         else particle(c,p,retro,this.effect);
       }
       c.globalAlpha=1;
@@ -825,5 +882,5 @@ BalloonPop.Art = (() => {
     const r = Math.min(w,h)*(radius??(type==='pulse' ? .34:.39));
     exampleBall(c,type,w/2,h*.45,r,shell,retro,skin,0,dangerTone);
   }
-  return {preview,decor,logo,Field,sample,exampleBall,circle,path,gradient,cloud,sparkle,context,reduced};
+  return {preview,decor,logo,Field,warm,sample,exampleBall,circle,path,gradient,cloud,sparkle,context,reduced};
 })();

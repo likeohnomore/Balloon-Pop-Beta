@@ -1,6 +1,19 @@
 // Regular sheets and individual winter paintings share a bounded decoded cache.
 BalloonPop.sceneryImage = (() => {
   const sheets = new Map();
+  // A PNG sheet may be discarded by the decoder between two worlds.
+  // Replace only the sheet in use, never keep an extra copy per world.
+  BalloonPop.prepareSheet=file=>{
+    const img=sheets.get(file);
+    if(!img?.naturalWidth||img.pending||!file.endsWith('.png'))return;
+    const sheet=document.createElement('canvas');
+    sheet.width=img.naturalWidth;
+    sheet.height=img.naturalHeight;
+    const c=sheet.getContext('2d',{willReadFrequently:true});
+    if(!c)return;
+    c.drawImage(img,0,0);
+    sheets.set(file,sheet);
+  };
   return (file,refresh) => {
     let img = sheets.get(file);
     if (!img) {
@@ -26,7 +39,7 @@ BalloonPop.sceneryImage = (() => {
       if(refresh)img.waiters.add(refresh);
       return null;
     }
-    return img.naturalWidth ? img : false;
+    return img.naturalWidth===0 ? false : img;
   };
 })();
 
