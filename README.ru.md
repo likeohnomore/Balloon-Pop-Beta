@@ -17,6 +17,8 @@
 
 Цели, пороги звёзд, движение шаров, области попадания и сохранения остались прежними.
 
+[Сравнение производительности с Бетой 5](https://likeohnomore.github.io/Balloon-Pop-Beta/docs/performance-6.html)
+
 ## Выбор языка
 
 [Русский](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ru) · [English](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=en) · [Français](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=fr) · [Español](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=es) · [Português (Brasil)](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=pt) · [简体中文](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=zh) · [日本語](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ja) · [한국어](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ko)

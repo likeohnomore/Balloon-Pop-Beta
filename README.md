@@ -17,6 +17,8 @@ The website loads the current landscape and language on demand. The artwork is l
 
 Campaign goals, star thresholds, movement, hit areas and saves carry over from Beta 5.
 
+[Performance comparison with Beta 5 (in Russian)](https://likeohnomore.github.io/Balloon-Pop-Beta/docs/performance-6.html)
+
 ## Choose your language
 
 [Русский](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ru) · [English](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=en) · [Français](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=fr) · [Español](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=es) · [Português (Brasil)](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=pt) · [简体中文](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=zh) · [日本語](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ja) · [한국어](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ko)
