@@ -550,7 +550,7 @@ BalloonPop.locales.en = {
     "finishWorld": ["Finish the valley", "Finish the seaside", "Finish the city", "Finish the peaks"],
     "map": "Back to map",
     "improveLevel": "Improve level ",
-    "title": "Balloon Pop · Quiet Snow · Beta 5",
+    "title": "Balloon Pop · Quiet Snow · Beta 6 · Performance Edition",
     "stock": "Boosts · stock and refills",
     "tracks": ["Air Waltz", "Satie · Gymnopédie No. 1", "Bach · Prelude in C", "Tárrega · Guitar", "Summer Garden · Orchestra", "Shuffle"],
     "ambience": "Location ambience",

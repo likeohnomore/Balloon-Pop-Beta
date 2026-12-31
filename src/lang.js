@@ -1,4 +1,4 @@
-// Locale data is loaded by the same deferred scripts online and in the offline build.
+// Language preference, number formatting and asynchronous dictionary loading.
 BalloonPop.locales = Object.create(null);
 BalloonPop.language = (() => {
   'use strict';
@@ -9,7 +9,7 @@ BalloonPop.language = (() => {
   };
   function supported(tag) {
     const code=String(tag || '').trim().toLowerCase().split(/[-_]/)[0];
-    return Object.hasOwn(choices,code) ? code : null;
+    return Object.prototype.hasOwnProperty.call(choices,code) ? code : null;
   }
   function language(...preferences) {
     const lang=preferences.map(supported).find(Boolean) || 'en';
@@ -29,5 +29,23 @@ BalloonPop.language = (() => {
     return {...data,lang,locale,name,plural,duration,reward,number:n=>numbers.format(n),decimal:n=>tenths.format(n),
       openAfter:n=>data.openAfter.replace('{n}',n)};
   }
-  return Object.assign(language,{choices,supported});
+  // The host ships just the requested dictionary. The standalone build
+  // registers all eight before main starts, so switching works offline too.
+  const loading=new Map();
+  async function load(code) {
+    if(!supported(code)||!Object.prototype.hasOwnProperty.call(choices,code))throw new Error('Unsupported language');
+    if(BalloonPop.locales[code])return language(code);
+    if(!loading.has(code)){
+      loading.set(code,new Promise((resolve,reject)=>{
+        const tag=document.createElement('script');
+        tag.src='src/locales/'+code+'.js';
+        tag.onload=()=>BalloonPop.locales[code]?resolve():reject(new Error('Invalid language file'));
+        tag.onerror=()=>reject(new Error('Language unavailable'));
+        document.head.appendChild(tag);
+      }).finally(()=>loading.delete(code)));
+    }
+    await loading.get(code);
+    return language(code);
+  }
+  return Object.assign(language,{choices,supported,load});
 })();

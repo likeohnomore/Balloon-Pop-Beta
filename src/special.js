@@ -168,7 +168,7 @@ BalloonPop.Special=(()=>{
       canvas._layout={rect,area,life:heart.getBoundingClientRect(),points:score.getBoundingClientRect()};
       if(rect.width!==canvas._w||rect.height!==canvas._h){
         canvas._w=rect.width;canvas._h=rect.height;
-        canvas._brush=context(canvas,1.5,750000).c;
+        canvas._brush=context(canvas,1.5,750000,true).c;
       }
     }
     const {rect,area,life,points}=canvas._layout;

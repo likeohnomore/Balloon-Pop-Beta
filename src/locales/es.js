@@ -550,7 +550,7 @@ BalloonPop.locales.es = {
     "finishWorld": ["Completar el valle", "Completar la costa", "Completar la ciudad", "Completar las cumbres"],
     "map": "Ver mapa",
     "improveLevel": "Mejorar nivel ",
-    "title": "Balloon Pop · Nieve serena · Beta 5",
+    "title": "Balloon Pop · Nieve serena · Beta 6 · Performance Edition",
     "stock": "Potenciadores · reservas y recargas",
     "tracks": ["Vals aéreo", "Satie · Gimnopedia n.º 1", "Bach · Preludio en do", "Tárrega · Guitarra", "Jardín de verano · Orquesta", "Aleatorio"],
     "ambience": "Sonido ambiental",

@@ -27,6 +27,23 @@ BalloonPop.Scenery = (() => {
       this.base=base;this.fx=fx;this.clock=0;this.last=null;this.frame=0;this.active=false;
       this.update=this.update.bind(this);
     }
+    release(){
+      this.run(false);
+      this.refresh=null;
+      this.lastLayout=null;
+      this.painted=false;
+      this.illustrated=null;
+      this.key=null;
+      for(const canvas of [this.base,this.fx])if(canvas)canvas.width=canvas.height=1;
+    }
+    quality(detail){
+      const resized=(this.detail===2)!==(detail===2);
+      this.detail=detail;
+      // Shed the old high-DPR surfaces as soon as the field drops to 1x.
+      if(resized&&devicePixelRatio>1&&!this.retro&&this.lastLayout){
+        this.layout(...this.lastLayout);
+      }
+    }
     run(yes){
       yes=yes&&!reduced&&!this.retro&&(this.menu||this.detail!==2);
       if(this.active===yes)return;
@@ -38,8 +55,10 @@ BalloonPop.Scenery = (() => {
       if(!this.active)return;
       if(this.last===null)this.last=now;
       const dt=now-this.last;
-      if(dt>=(this.detail===1&&!this.menu?110:this.busy?100:this.illustrated&&!this.stage?60:32)) {
-        const elapsed=Math.min(.1,dt/1000);
+      const interval=this.menu&&this.detail===2?125:this.detail===1&&!this.menu?110:
+        this.busy?100:this.illustrated&&!this.stage?60:32;
+      if(dt>=interval) {
+        const elapsed=Math.min(.14,dt/1000);
         this.clock+=elapsed;
         this.last=now;
         this.animate(elapsed);
@@ -49,11 +68,12 @@ BalloonPop.Scenery = (() => {
     adopt(next){
       this.refresh=null;
       // Preserve the weather canvas, clock, wind and animation callback.
-      for(const name of ['base','stage','w','h','s','world','slot','menu','retro','color','winter','illustrated','painted'])
+      for(const name of ['base','stage','w','h','s','world','slot','menu','retro','color','winter','illustrated','painted','key','lastLayout'])
         this[name]=next[name];
       if(!this.preparing)this.animate();
     }
     layout(level,retro,menu,stage=0,style=0,winter=null,before=null) {
+      this.lastLayout=[level,retro,menu,stage,style,winter,before];
       const refresh=this.refresh=()=>{
         if(this.refresh===refresh)this.layout(level,retro,menu,stage,style,winter,before);
       };
@@ -72,9 +92,16 @@ BalloonPop.Scenery = (() => {
       }
       this.stage=stage;
       const s=Math.max(.43,Math.min(w/580,h/740,1.8));
+      // Menu, briefing, pause and game often share an identical landscape.
+      // Keep that static paint and regenerate only the transparent overlay.
+      const key=!winter&&image&&[level,retro,stage,style,w,h,this.detail===2,devicePixelRatio].join('/');
+      const reuse=key&&this.key===key;
+      this.key=key;
       for(const canvas of this.preparing?[this.base]:[this.base,this.fx]){
+        if(canvas===this.base&&reuse)continue;
+        if(canvas===this.fx&&retro){canvas.width=canvas.height=1;continue;}
         const ratio=retro?1/Math.max(2,Math.round(4*s)):
-          Math.min(devicePixelRatio||1,this.detail===2&&!menu?1:canvas===this.fx&&!menu?1.25:2,2600/w,Math.sqrt(2200000/(w*h)));
+          Math.min(devicePixelRatio||1,this.detail===2?1:canvas===this.fx&&!menu?1.25:2,2600/w,Math.sqrt(2200000/(w*h)));
         canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
         const c=canvas.getContext('2d',canvas===this.base?{willReadFrequently:true}:undefined);
         c.scale(canvas.width/w,canvas.height/h);c.lineCap=c.lineJoin='round';
@@ -82,8 +109,12 @@ BalloonPop.Scenery = (() => {
       const pal=['#613c12','#945715','#cd821e','#efad32','#ffce58','#ffe993'];
       const color=(normal,i)=>retro?pal[i]:normal;
       Object.assign(this,{w,h,s,world,slot,menu,retro,color});
-      const c=this.base.getContext('2d'), night=world===4;
       this.winter=winter;
+      if(reuse){
+        if(!this.preparing)this.animate();
+        return;
+      }
+      const c=this.base.getContext('2d'), night=world===4;
       if(winter){
         this.illustrated=false;
         BalloonPop.WinterSky.paint(c,this);

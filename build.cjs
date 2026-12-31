@@ -23,10 +23,12 @@ const inline = {
     [name, dataURL(file, 'image/' + path.extname(name).slice(1))]))
 };
 
+const dictionaries = fs.readdirSync('src/locales').filter(x => /^[a-z]{2}\.js$/.test(x)).sort()
+  .map(name => read('src/locales/' + name)).join('\n');
 const html = read('index.html');
 const tags = /^[ \t]*<script defer src="([^"]+)"><\/script>/gm;
 const scripts = Array.from(html.matchAll(tags), ([, file]) => {
-  const code = (inline[file] || '') + read(file);
+  const code = (inline[file] || '') + read(file) + (file === 'src/lang.js' ? '\n' + dictionaries : '');
   if (/<\/script\b/i.test(code)) throw Error('Cannot inline ' + file);
   return '<script>\n' + code + '\n</script>';
 });
@@ -36,12 +38,12 @@ if (!scripts.length || Object.keys(inline).some(file => !html.includes('src="' +
 const credits = [read('src/music.js').split('\n').slice(0, 3).join('\n'), read('src/classics/LICENSE.md')].join('\n\n');
 const offline = html
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>\n' + read('style.css') + '</style>')
-  .replace(tags, '')
-  .replace('</body>', () => '<!--\n' + credits + '\n-->\n' + scripts.join('\n') + '\n</body>');
+  .replace(tags, () => scripts.shift())
+  .replace('</body>', () => '<!--\n' + credits + '\n-->\n</body>');
 if (/<script\b[^>]*\bsrc=|<link rel="stylesheet"/i.test(offline)) throw Error('Missing inline source');
 
 fs.mkdirSync('dist', {recursive:true});
 fs.writeFileSync('local-audio.js', audio);
-const file = 'dist/Balloon-Pop-Beta-5.html';
+const file = 'dist/Balloon-Pop-Beta-6.html';
 fs.writeFileSync(file, offline);
 console.log(file, fs.statSync(file).size, 'bytes');

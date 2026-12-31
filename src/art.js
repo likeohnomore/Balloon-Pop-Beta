@@ -22,11 +22,11 @@ BalloonPop.Art = (() => {
     colors.forEach((v,i) => g.addColorStop(i / (colors.length-1), v));
     return g;
   }
-  function context(canvas,limit=2.5,pixels=Infinity) {
+  function context(canvas,limit=2.5,pixels=Infinity,cpu=false) {
     const {width:w, height:h} = canvas.getBoundingClientRect();
     const dpr=Math.min(limit,window.devicePixelRatio||1,3200/Math.max(1,w),Math.sqrt(pixels/Math.max(1,w*h)));
     canvas.width = Math.max(1,Math.round(w*dpr)); canvas.height = Math.max(1,Math.round(h*dpr));
-    const c = canvas.getContext('2d');
+    const c = canvas.getContext('2d',cpu?{willReadFrequently:true}:undefined);
     c.setTransform(canvas.width/(w||1),0,0,canvas.height/(h||1),0,0); c.lineCap = c.lineJoin = 'round';
     return {c,w,h};
   }
@@ -172,8 +172,8 @@ BalloonPop.Art = (() => {
   }
 
   // Шары по краям меню рисуются поверх движущегося пейзажа.
-  function decor(canvas,retro,panel,brand) {
-    const {c,w,h}=context(canvas);
+  function decor(canvas,retro,panel,brand,light=false) {
+    const {c,w,h}=context(canvas,light?1:2.5);
     if(!retro) {
       bunting(c,w,h); c.save(); c.translate(w,0); c.scale(-1,1); bunting(c,w,h); c.restore();
     }
@@ -768,7 +768,9 @@ BalloonPop.Art = (() => {
       const width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio));
       if(this.el.width!==width)this.el.width=width;
       if(this.el.height!==height)this.el.height=height;
-      const c=this.c=this.el.getContext('2d');
+      // The first gradient, arc or glyph can otherwise cause a synchronous GPU
+      // pipeline compilation. Use a CPU-backed 2D context for the dynamic layer.
+      const c=this.c=this.el.getContext('2d',{willReadFrequently:true});
       c.setTransform(width/round.w,0,0,height/round.h,0,0);
       c.lineCap=c.lineJoin='round';
     }

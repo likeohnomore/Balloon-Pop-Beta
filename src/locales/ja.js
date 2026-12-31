@@ -550,7 +550,7 @@ BalloonPop.locales.ja = {
     "finishWorld": ["谷をクリア", "海辺をクリア", "都会をクリア", "雪の峰をクリア"],
     "map": "マップへ",
     "improveLevel": "再挑戦 ",
-    "title": "Balloon Pop · 静かな雪 · ベータ5",
+    "title": "Balloon Pop · 静かな雪 · ベータ6 · Performance Edition",
     "stock": "アイテム · 所持数と補充",
     "tracks": ["空のワルツ", "サティ · ジムノペディ第1番", "バッハ · ハ長調の前奏曲", "タレガ · ギター", "夏の庭 · オーケストラ", "シャッフル"],
     "ambience": "環境音",

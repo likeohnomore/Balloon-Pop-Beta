@@ -169,9 +169,12 @@ BalloonPop.Briefing=(()=>{
       c.globalAlpha=1;
     }
     const start=performance.now();
-    let id=0;
+    let id=0,lastPaint=-Infinity;
     function tick(now){
-      frame(((now-start)*.001+.18)%period);
+      if(!document.hidden&&now-lastPaint>=32){
+        lastPaint=now;
+        frame(((now-start)*.001+.18)%period);
+      }
       id=requestAnimationFrame(tick);
     }
     if(Art.reduced)frame(startTap-.13);else tick(start);

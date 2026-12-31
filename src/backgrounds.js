@@ -1,11 +1,11 @@
-// Regular sheets and individual winter paintings share a bounded decoded cache.
+// Each orientation and world is independently compressed, with a bounded decoded cache.
 BalloonPop.sceneryImage = (() => {
   const sheets = new Map();
-  // A PNG sheet may be discarded by the decoder between two worlds.
+  // A WebP panel may be discarded by the decoder between two worlds.
   // Replace only the sheet in use, never keep an extra copy per world.
   BalloonPop.prepareSheet=file=>{
     const img=sheets.get(file);
-    if(!img?.naturalWidth||img.pending||!file.endsWith('.png'))return;
+    if(!img?.naturalWidth||img.pending||!/^\w(?:-wide)?-[0-4]\.webp$/.test(file))return;
     const sheet=document.createElement('canvas');
     sheet.width=img.naturalWidth;
     sheet.height=img.naturalHeight;
@@ -44,17 +44,17 @@ BalloonPop.sceneryImage = (() => {
 })();
 
 BalloonPop.sceneryFile=(style,world,wide,winter)=>winter?
-  'winter-'+world+(wide?'-wide':'')+'.webp':'ABC'[style]+(wide?'-wide':'')+'.png';
+  'winter-'+world+(wide?'-wide':'')+'.webp':'ABC'[style]+(wide?'-wide':'')+'-'+world+'.webp';
 
-// Each sheet contains five worlds, in columns for phones and rows for landscape.
+// The tiles retain their original border and exactly the same projection.
 BalloonPop.backgrounds = (style, w, h, world, ctx, refresh) => {
     const wide = w >= h;
     const file=BalloonPop.sceneryFile(style,world,wide,false);
     const img=BalloonPop.sceneryImage(file,refresh);
     if(!img)return false;
     // Inset the crop to keep neighbouring panels out of the filtered edges.
-    const start = Math.round(world*1983/5)+3;
-    const size = Math.round((world+1)*1983/5)-start-3;
+    const start=3;
+    const size=(wide?img.height:img.width)-6;
     const sw = wide ? img.width : size, sh = wide ? size : img.height;
     const scale = Math.max(w/sw,h/sh);
     const cw = w/scale, ch = h/scale;

@@ -550,7 +550,7 @@ BalloonPop.locales.zh = {
     "finishWorld": ["完成山谷", "完成海滨", "完成都市", "完成雪山"],
     "map": "返回地图",
     "improveLevel": "提升关卡成绩 ",
-    "title": "Balloon Pop · 静雪 · 测试版 5",
+    "title": "Balloon Pop · 静雪 · 测试版 6 · Performance Edition",
     "stock": "道具 · 库存和补充",
     "tracks": ["空中圆舞曲", "萨蒂 · 裸体歌舞曲第 1 号", "巴赫 · C 大调前奏曲", "泰雷加 · 吉他", "夏日花园 · 管弦乐", "随机播放"],
     "ambience": "场景环境音",

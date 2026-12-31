@@ -4,50 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#4ec4ff">
-  <title>Balloon Pop · Quiet Snow · Beta 5</title>
+  <title>Balloon Pop · Quiet Snow · Beta 6 · Performance Edition</title>
   <meta name="description" content="Pop balloons across five worlds, take on the daily challenge or relax in Zen. Play Balloon Pop in eight languages.">
-  <meta property="og:title" content="Balloon Pop · Quiet Snow / Тихий снег · Beta 5">
+  <meta property="og:title" content="Balloon Pop · Quiet Snow / Тихий снег · Beta 6 · Performance Edition">
   <meta property="og:image" content="https://likeohnomore.github.io/Balloon-Pop-Beta/docs/quiet-snow.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20fill%3D%22%23ed295e%22%20stroke%3D%22%2394264d%22%20stroke-width%3D%222%22%20d%3D%22M32%2054C19%2054%209%2039%209%2026a23%2023%200%200%201%2046%200C55%2040%2044%2054%2032%2054l5%207H27Z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20stroke%3D%22%23bce8ff%22%20stroke-width%3D%222%22%20d%3D%22M7%2022Q9%202%2032%202Q54%203%2057%2021Q56%2028%2050%2024Q46%2018%2042%2021Q37%2027%2031%2022Q25%2016%2021%2021Q13%2030%207%2022Z%22%2F%3E%3Cpath%20d%3D%22M16%2030l2%207%22%20stroke%3D%22%23fff%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E">
   <link rel="stylesheet" href="style.css">
-  <script defer src="src/levels.js"></script>
-  <script defer src="src/badges.js"></script>
-  <script defer src="src/workshop.js"></script>
-  <script defer src="src/lang.js"></script>
-  <script defer src="src/locales/ru.js"></script>
-  <script defer src="src/locales/en.js"></script>
-  <script defer src="src/locales/fr.js"></script>
-  <script defer src="src/locales/es.js"></script>
-  <script defer src="src/locales/pt.js"></script>
-  <script defer src="src/locales/zh.js"></script>
-  <script defer src="src/locales/ja.js"></script>
-  <script defer src="src/locales/ko.js"></script>
-  <script defer src="src/platform.js"></script>
-  <script defer src="src/progress.js"></script>
-  <script defer src="src/synth.js"></script>
-  <script defer src="src/audio.js"></script>
-  <script defer src="src/atmosphere.js"></script>
-  <script defer src="src/music.js"></script>
-  <script defer src="src/flow.js"></script>
-  <script defer src="src/sprites.js"></script>
-  <script defer src="src/round.js"></script>
-  <script defer src="src/modes.js"></script>
-  <script defer src="src/winter.js"></script>
-  <script defer src="src/graphics.js"></script>
-  <script defer src="src/art.js"></script>
-  <script defer src="src/winter-sky.js"></script>
-  <script defer src="src/holiday.js"></script>
-  <script defer src="src/combo.js"></script>
-  <script defer src="src/streak.js"></script>
-  <script defer src="src/special.js"></script>
-  <script defer src="src/backgrounds.js"></script>
-  <script defer src="src/depth.js"></script>
-  <script defer src="src/ambient.js"></script>
-  <script defer src="src/scenery.js"></script>
-  <script defer src="src/menu-motion.js"></script>
-  <script defer src="src/briefing.js"></script>
-  <script defer src="src/boosts.js"></script>
-  <script defer src="src/main.js"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -172,7 +134,7 @@
     <div class="actions"><button id="older" class="secondary"></button><button id="newer" class="secondary"></button></div>
   </dialog>
   <section id="menu" hidden>
-    <h1><canvas id="brand" role="img" aria-label="Balloon Pop · Quiet Snow · Beta 5"></canvas></h1>
+    <h1><canvas id="brand" role="img" aria-label="Balloon Pop · Quiet Snow · Beta 6 · Performance Edition"></canvas></h1>
     <div id="journey" hidden>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M12 75 C23 84 19 39 31 44 S40 72 50 64 S59 29 69 34 S80 19 88 23" />
@@ -416,5 +378,101 @@
   </div>
   <div id="storageNote" role="status" hidden></div>
 </main>
+<template id="client">
+  <script defer src="src/levels.js"></script>
+  <script defer src="src/badges.js"></script>
+  <script defer src="src/workshop.js"></script>
+  <script defer src="src/lang.js"></script>
+  <script defer src="src/platform.js"></script>
+  <script defer src="src/progress.js"></script>
+  <script defer src="src/synth.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/atmosphere.js"></script>
+  <script defer src="src/music.js"></script>
+  <script defer src="src/flow.js"></script>
+  <script defer src="src/sprites.js"></script>
+  <script defer src="src/round.js"></script>
+  <script defer src="src/modes.js"></script>
+  <script defer src="src/winter.js"></script>
+  <script defer src="src/graphics.js"></script>
+  <script defer src="src/art.js"></script>
+  <script defer src="src/winter-sky.js"></script>
+  <script defer src="src/holiday.js"></script>
+  <script defer src="src/combo.js"></script>
+  <script defer src="src/streak.js"></script>
+  <script defer src="src/special.js"></script>
+  <script defer src="src/backgrounds.js"></script>
+  <script defer src="src/depth.js"></script>
+  <script defer src="src/ambient.js"></script>
+  <script defer src="src/scenery.js"></script>
+  <script defer src="src/menu-motion.js"></script>
+  <script defer src="src/briefing.js"></script>
+  <script defer src="src/boosts.js"></script>
+  <script defer src="src/main.js"></script>
+</template>
+<!-- Keep this loader parseable on browsers too old for the game scripts. -->
+<script>
+(function () {
+  'use strict';
+  var host=document.getElementById('client');
+  var lang='';
+  try {
+    lang=new URL(location.href).searchParams.get('lang')||localStorage.getItem('balloonPop.beta.language');
+  } catch(e) {}
+  lang=(lang||navigator.language||'en').split(/[-_]/)[0].toLowerCase();
+  var messages={
+    ru:['Обновите браузер','Для игры нужен более новый браузер. На Android обновите также Android System WebView.','Не удалось загрузить игру. Проверьте соединение и повторите попытку.','Повторить'],
+    en:['Update your browser','This game needs a newer browser. On Android, also update Android System WebView.','Game files could not load. Check your connection and try again.','Retry'],
+    fr:['Mettez à jour votre navigateur','Utilisez un navigateur plus récent. Sur Android, mettez aussi à jour Android System WebView.','Chargement impossible. Vérifiez votre connexion.','Réessayer'],
+    es:['Actualiza tu navegador','Necesitas un navegador más reciente. En Android, actualiza también Android System WebView.','No se pudo cargar el juego. Comprueba tu conexión.','Reintentar'],
+    pt:['Atualize seu navegador','Use um navegador mais recente. No Android, atualize também o Android System WebView.','Falha ao carregar o jogo. Confira sua conexão.','Tentar de novo'],
+    zh:['请更新浏览器','请使用较新的浏览器。在 Android 上还需更新 Android System WebView。','游戏加载失败。请检查网络连接。','重试'],
+    ja:['ブラウザを更新してください','新しいブラウザが必要です。Android では Android System WebView も更新してください。','読み込めません。接続を確認してください。','再試行'],
+    ko:['브라우저를 업데이트하세요','최신 브라우저가 필요합니다. Android에서는 Android System WebView도 업데이트하세요.','게임을 불러올 수 없습니다. 연결을 확인하세요.','다시 시도']
+  };
+  if(!Object.prototype.hasOwnProperty.call(messages,lang))lang='en';
+  var text=messages[lang],failed=false;
+  function warning(legacy){
+    if(failed)return;
+    failed=true;
+    document.documentElement.lang=lang;
+    var box=document.createElement('main');
+    box.setAttribute('role','alert');
+    box.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;overflow:auto;z-index:999;background:#14335d;color:white;text-align:center;padding:12vh 7vw 1em;font:18px/1.5 sans-serif';
+    var title=document.createElement('h2'),message=document.createElement('p'),retry=document.createElement('button');
+    title.textContent=legacy?text[0]:'Balloon Pop';
+    message.textContent=text[legacy?1:2];
+    retry.textContent=text[3];
+    retry.style.cssText='display:inline-block;padding:12px 24px;color:#332046;background:#ffdd79;border-radius:12px';
+    retry.onclick=function(){location.reload();};
+    box.appendChild(title);box.appendChild(message);box.appendChild(retry);
+    document.body.textContent='';document.body.appendChild(box);
+  }
+  if(!host.content||!window.ResizeObserver||!window.Intl||!Intl.PluralRules||
+     !Array.prototype.at||!Object.fromEntries||!String.prototype.replaceAll||
+     !document.createElement('dialog').showModal){warning(true);return;}
+  window.balloonLoadError=function(){warning(false);};
+  var scripts=host.content.querySelectorAll('script');
+  if(scripts[0].hasAttribute('src')&&location.protocol!=='file:'){
+    function preload(file,type){
+      var link=document.createElement('link');
+      link.rel='preload';link.as=type;link.href=file;document.head.appendChild(link);
+    }
+    preload('src/locales/'+lang+'.js','script');
+    try{
+      if(!localStorage.getItem('balloon-pop.beta.v1.local'))
+        preload('src/backgrounds/A'+(innerWidth>=innerHeight?'-wide':'')+'-0.webp','image');
+    }catch(e){}
+  }
+  for(var i=0;i<scripts.length;i++){
+    var s=document.createElement('script'),source=scripts[i].getAttribute('src');
+    if(source){s.async=false;s.src=source;s.onerror=window.balloonLoadError;}
+    else s.text=scripts[i].textContent;
+    document.head.appendChild(s);
+    if(!source)s.parentNode.removeChild(s);
+  }
+  host.parentNode.removeChild(host);
+})();
+</script>
 </body>
 </html>

@@ -1,25 +1,27 @@
 <p align="center">
-  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/"><img src="docs/quiet-snow.png" width="100%" alt="Balloon Pop · Quiet Snow · Beta 5"></a>
+  <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/"><img src="docs/quiet-snow.png" width="100%" alt="Balloon Pop · Quiet Snow · Beta 6 · Performance Edition"></a>
 </p>
 
 <h3 align="center">
   <a href="https://likeohnomore.github.io/Balloon-Pop-Beta/">▶ Play in browser</a> &nbsp;·&nbsp;
-  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.5/Balloon-Pop-Beta-5.html">↓ Download Beta 5</a> &nbsp;·&nbsp;
-  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/tag/v1.0.0-beta.5">Beta 5 notes</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.6/Balloon-Pop-Beta-6.html">↓ Download Beta 6</a> &nbsp;·&nbsp;
+  <a href="https://github.com/likeohnomore/Balloon-Pop-Beta/releases/tag/v1.0.0-beta.6">Beta 6 notes</a> &nbsp;·&nbsp;
   <a href="README.ru.md">По-русски</a>
 </h3>
 
-## Beta 5 · Graphics on slower phones
+## Beta 6 · Performance Edition
 
-When the game slows down, it draws fewer particles, simplifies string animation and lowers the playfield resolution if needed. Details come back gradually as performance recovers. In Endless, the game prepares the next landscape ahead of time.
+Start in **Auto**. If the game stutters, try **Lightweight graphics** above the theme selector. The game remembers your choice. On a netbook, **Retro** is also worth trying. Under sustained load, the game can pace drawing at 30 frames per second. It still checks input immediately and keeps the original game clock.
 
-On a slower phone, turn on **Lightweight graphics** above the theme selector in the main menu. The setting is saved on your device and works in both themes. Switch it off to return to automatic adjustments. Target sizes, balloon movement and scoring stay the same.
+The website loads the current landscape and language on demand. The artwork is lossless. The first portrait landscape now takes about 300 KB. An outdated browser gets an update prompt before the game starts.
+
+Campaign goals, star thresholds, movement, hit areas and saves carry over from Beta 5.
 
 ## Choose your language
 
 [Русский](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ru) · [English](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=en) · [Français](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=fr) · [Español](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=es) · [Português (Brasil)](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=pt) · [简体中文](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=zh) · [日本語](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ja) · [한국어](https://likeohnomore.github.io/Balloon-Pop-Beta/?lang=ko)
 
-On first launch, Balloon Pop checks your browser’s language settings. Use the **globe beside the graphics switch** to change languages instantly. Your choice is saved separately from your stars and records. All eight languages work offline too.
+On first launch, Balloon Pop checks your browser’s language settings. Use the **globe beside the graphics switch** to change languages. Your choice is saved separately from your stars and records. All eight languages work offline too.
 
 The translations cover all 25 level objectives, in-game tips, daily challenges, the Workshop, the shop and all 12 winter quests. [Preview the language menu](docs/languages-en.png).
 
@@ -58,7 +60,7 @@ You can earn **all five stars in one run**. Most rounds finish as soon as you re
 ## Play the beta
 
 - **Online** · [Open the game](https://likeohnomore.github.io/Balloon-Pop-Beta/) and use a mouse or a touchscreen. No account needed.
-- **Offline** · [Download the Beta 5 HTML file](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.5/Balloon-Pop-Beta-5.html) (32.3 MiB) and open it in a desktop browser. Art, music and sound effects are included.
+- **Offline** · [Download the Beta 6 HTML file](https://github.com/likeohnomore/Balloon-Pop-Beta/releases/download/v1.0.0-beta.6/Balloon-Pop-Beta-6.html) (28.1 MiB) and open it in a desktop browser. Art, music and sound effects are included.
 - **Saves** · Progress stays in this browser on this device. The website and the downloaded file have separate saves. Clearing site data removes local progress.
 - **Boosts** · The campaign is playable without them. The shop simulates purchases and ads. No money changes hands and no real ads play.
 
@@ -76,7 +78,7 @@ node --test tests/*.cjs
 node build.cjs
 ```
 
-The build produces `dist/Balloon-Pop-Beta-5.html` and refreshes `local-audio.js` for direct file access. It uses only built-in Node.js modules.
+The build produces `dist/Balloon-Pop-Beta-6.html` and refreshes `local-audio.js` for direct file access. It uses only built-in Node.js modules.
 
 </details>
 

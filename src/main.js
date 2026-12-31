@@ -78,13 +78,20 @@
     if (on) { checkpoint(); if(round?.wave)progress.rememberRun(round.score); progress.flush(); }
     sync();
   }
+  // Freeze the scene behind every modal, including nested briefings.
+  function runScenery(){
+    const covered=document.querySelector('dialog[open]');
+    scenery.run(!locks.size&&!document.hidden&&!covered&&(page==='game'&&!round.waiting||page==='menu'));
+    $('menu').classList.toggle('still',locks.size>0||!!covered);
+  }
+  const coverObserver=new MutationObserver(runScenery);
+  all('dialog').forEach(el=>coverObserver.observe(el,{attributes:true,attributeFilter:['open']}));
   function sync() {
     const blocked = locks.size > 0;
     const active = page==='game' && !blocked && !round.waiting;
     $('app').inert = ['account','ad','sdk'].some(key => locks.has(key));
-    $('menu').classList.toggle('still',blocked);
     if(!active){scenery.busy=false;scenery.wind=0;}
-    scenery.run(!blocked && (active||page==='menu'));
+    runScenery();
     $('arena').classList.toggle('live',active);
     const previewing=page==='menu'&&$('soundPanel').open&&!blocked&&!audio.silent;
     audio.silence((!active&&!previewing)||progress.data.muted);
@@ -141,7 +148,7 @@
     const snowy=winterScene();
     document.body.classList.toggle('holiday',!!snowy);
     show('decor',menu&&!retro()&&!snowy);
-    if(!menu&&$('decor').width>1)$('decor').width=1;
+    if($('decor').hidden&&$('decor').width>1)$('decor').width=$('decor').height=1;
     document.body.classList.toggle('dark',levels[scene()].night);
     lastWorld=levels[scene()].world;
     scenery.drawClusters=null;
@@ -153,7 +160,7 @@
       }
       Art.logo($('brand'),retro());
       if(!snowy&&!retro())scenery.drawClusters=Art.decor($('decor'),false,document.querySelector('.choose').getBoundingClientRect(),
-        $('brand').getBoundingClientRect());
+        $('brand').getBoundingClientRect(),graphics.level===2);
     }
     landscape(scene(),menu);
     if (round && !menu) {
@@ -231,7 +238,13 @@
     pendingScene=null;
     scenery.adopt(next);
   }
+  let lastPreview=0;
   function preview(now){
+    if(now&&now-lastPreview<32){
+      if($('studio').open&&tab<2)previewFrame=requestAnimationFrame(preview);
+      return;
+    }
+    lastPreview=now;
     const sec=tab===0?(Art.reduced?0:now/1000):Art.reduced?1.18:(now/1000)%1.9;
     Art.preview($('sampleBall'),retro(),field.skin,field.effect,sec,tab===1);
     if(!retro()&&!Art.reduced&&$('studio').open&&tab<2)previewFrame=requestAnimationFrame(preview);
@@ -287,6 +300,7 @@
   }
   function openStudio(){
     equip();
+    sample.detail=graphics.level;
     world=levels[scene()].world;
     title($('studioClose'),t.close);
     $('studio').showModal();display();$('studio').scrollTop=0;
@@ -295,6 +309,8 @@
   $('studioClose').onclick=()=>$('studio').close();
   $('studio').onclose=()=>{
     sample.run(false);cancelAnimationFrame(previewFrame);
+    sample.release();
+    $('sampleBall').width=$('sampleBall').height=1;
     if(page==='result')paintPrize();
     redraw();
   };
@@ -741,6 +757,14 @@
     }
     if(next==='help')focusOn($('helpGoals').hidden?'ballsTab':'goalsTab');
   }
+  function releaseRewards(){
+    const fx=$('rewardFx');
+    fx.hidden=true;
+    fx._layout=fx._brush=null;
+    fx._w=fx._h=0;
+    if(fx._active)fx._active.length=0;
+    if(fx.width>1)fx.width=fx.height=1;
+  }
   function screen(next) {
     clearTimeout(resultTimer);
     $('resultCard').inert=next==='result';
@@ -750,7 +774,8 @@
     },260);
     const previous=page;
     page = next;
-    show('rewardFx',false);
+    if(next!=='game')releaseRewards();
+    else show('rewardFx',false);
     show('loading',false);
     const menu=page==='menu' || page==='help', dialog=page!=='menu' && page!=='game';
     show('menu',menu); show('arena',!menu); show('overlay',dialog);
@@ -1615,10 +1640,12 @@
   }
   function tick(now) {
     if (!playing) return;
+    const previousDetail=field.detail;
     const detail=graphics.observe(now-last);
     field.quality(round,detail);
     if(scenery.detail!==detail){
-      scenery.detail=detail;
+      scenery.quality(detail);
+      if(detail===2)releaseRewards();
       scenery.run(true);
     }
     const animateStrings=detail!==2&&!retro()&&!Art.reduced;
@@ -1647,6 +1674,10 @@
     air.update(winterScene()?3:round.config.world,progress.data.music,retro());
     scenery.wind=round.wind;
     scenery.busy=round.bursts.length>=12||round.waves.length>=12;
+    if(!graphics.paintDue(now,previousDetail!==detail||before!==round.wave)){
+      frame=requestAnimationFrame(tick);
+      return;
+    }
     field.draw(round,retro());
     if(before!==round.wave||now-lastHudAt>=32){hud();lastHudAt=now;}
     if(detail===2)$('rewardFx').hidden=true;
@@ -1696,7 +1727,10 @@
     for(const child of pane.children)observer.observe(child);
     return update;
   }
+  let languageRequest=0;
   function languagePicker(){
+    const panel=$('languagePanel');
+    panel.onclose=()=>{languageRequest++};
     const grid=$('languageList');
     grid.replaceChildren();
     for(const [code,[name,tag]] of Object.entries(language.choices)){
@@ -1705,7 +1739,16 @@
       button.lang=tag;
       button.textContent=name;
       button.setAttribute('aria-pressed',String(t.lang===code));
-      button.onclick=()=>{
+      button.onclick=async()=>{
+        const id=++languageRequest;
+        let copy;
+        button.setAttribute('aria-busy','true');
+        try{copy=await language.load(code);}
+        catch{
+          if(panel.open&&id===languageRequest)button.textContent=name+' · '+t.ui.unavailable+' · '+t.retry;
+          return;
+        }finally{button.removeAttribute('aria-busy');}
+        if(!panel.open||id!==languageRequest)return;
         try{platform.storage?.setItem(languageKey,code);}catch{}
         // Preserve other query options and update explicit share links on reload.
         const url=new URL(location.href);
@@ -1713,7 +1756,7 @@
           url.searchParams.set('lang',code);
           try{history.replaceState(history.state,'',url);}catch{}
         }
-        applyLanguage(language(code));
+        applyLanguage(copy);
         refreshMenuScroll();
         renderMenu();
         muteIcon();
@@ -1729,8 +1772,13 @@
   let preferred;
   try{preferred=platform.storage?.getItem(languageKey);}catch{}
   all('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);});
-  applyLanguage(language(new URLSearchParams(location.search).get('lang'),preferred,
-    platform.lang,...(navigator.languages || []),navigator.language));
+  const requested=[new URLSearchParams(location.search).get('lang'),preferred,
+    platform.lang,...(navigator.languages||[]),navigator.language].map(language.supported).find(Boolean)||'en';
+  try{applyLanguage(await language.load(requested));}
+  catch(error){
+    if(requested==='en')throw error;
+    applyLanguage(await language.load('en'));
+  }
   const refreshMenuScroll=scrollControl('menu','showSettings','backModes');
   const refreshPauseScroll=scrollControl('pause','showDetails','backTop');
   const refreshBriefScroll=scrollControl('brief','showDetails','backTop');
@@ -1981,6 +2029,7 @@
     });
     grid.querySelector('[aria-pressed="true"]:enabled')?.focus({preventScroll:true});
   }
+  $('scenes').addEventListener('close',()=>$('sceneChoices').replaceChildren());
   $('backdrop').onclick=()=>{
     $('scenes').showModal();sceneChoices();
     motion.enter($('scenes'),0,8);
@@ -2066,6 +2115,7 @@
     if(!playing||e.button!==0)return;
     e.preventDefault();
     const rect=pad.getBoundingClientRect();
+    graphics.pendingInput=true;
     const record=round.newBest;
     const hit=round.input((e.clientX-rect.left)*round.w/rect.width,(e.clientY-rect.top)*round.h/rect.height);
     if(field.teach&&hit?.type==='pulse'&&hit.pull){
@@ -2114,4 +2164,4 @@
   }else screen('menu');
   platform.ready();
   if(!retro()&&!progress.data.muted)audio.prepare();
-})();
+})().catch(error=>{console.error(error);window.balloonLoadError();});

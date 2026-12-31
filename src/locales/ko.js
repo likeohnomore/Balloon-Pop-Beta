@@ -550,7 +550,7 @@ BalloonPop.locales.ko = {
     "finishWorld": ["계곡 완료", "바닷가 완료", "도시 완료", "눈 덮인 봉우리 완료"],
     "map": "지도로",
     "improveLevel": "기록 개선 ",
-    "title": "Balloon Pop · 고요한 눈 · 베타 5",
+    "title": "Balloon Pop · 고요한 눈 · 베타 6 · Performance Edition",
     "stock": "부스터 · 보유량 및 충전",
     "tracks": ["하늘의 왈츠", "사티 · 짐노페디 1번", "바흐 · 다장조 전주곡", "타레가 · 기타", "여름 정원 · 관현악", "무작위"],
     "ambience": "배경 환경음",

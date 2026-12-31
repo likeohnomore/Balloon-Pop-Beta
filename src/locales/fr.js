@@ -550,7 +550,7 @@ BalloonPop.locales.fr = {
     "finishWorld": ["Finir la vallée", "Finir la côte", "Finir la ville", "Finir les sommets"],
     "map": "Carte",
     "improveLevel": "Améliorer le niveau ",
-    "title": "Balloon Pop · Neige paisible · Bêta 5",
+    "title": "Balloon Pop · Neige paisible · Bêta 6 · Performance Edition",
     "stock": "Bonus · stock et recharges",
     "tracks": ["Valse aérienne", "Satie · Gymnopédie nº 1", "Bach · Prélude en do", "Tárrega · Guitare", "Jardin d’été · Orchestre", "Aléatoire"],
     "ambience": "Ambiance des décors",

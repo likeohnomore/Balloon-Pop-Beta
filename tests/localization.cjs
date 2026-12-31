@@ -6,6 +6,8 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const html=read('index.html');
 const files=[...html.matchAll(/<script defer src="(src\/[^"]+)">/g)].map(m=>m[1]);
 const modules=files.filter(f=>/^src\/(levels|workshop|lang|locales\/\w+|round|flow|winter|modes|progress|briefing)\.js$/.test(f));
+assert(!files.some(f=>f.includes('/locales/')));
+modules.push(...fs.readdirSync(path.join(__dirname,'../src/locales')).map(f=>'src/locales/'+f));
 const game=new Function(modules.map(read).join('\n')+'\nreturn BalloonPop;')();
 const {language,locales,levels,Winter,Modes,Workshop,Briefing}=game;
 const codes=['ru','en','fr','es','pt','zh','ja','ko'];
@@ -94,7 +96,7 @@ test('Russian declension for levels, badge prices and refill attempts',()=>{
 test('The daily clock, winter reward and level link use the selected language',()=>{
   for(const code of codes){
     const t=language(code);
-    assert.match(t.ui.title,/5$/);
+    assert.match(t.ui.title,/6 · Performance Edition$/);
     assert.equal(t.duration(45),'45'+(['ko','ja'].includes(code)?'':'\u00a0')+t.sec);
     assert.doesNotMatch(t.ui.reward,/[{}]/);
     assert.notEqual(t.streakBest,t.comboBest);

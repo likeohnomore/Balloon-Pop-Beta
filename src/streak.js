@@ -92,13 +92,14 @@ BalloonPop.Streak=(()=>{
     if(!g.campaign||!g.hitRun||age<0||age>=lifetime){
       if(!el.hidden)el.hidden=true;return;
     }
-    const i=tiers.findLastIndex(n=>g.hitRun>=n);
+    let i=tiers.length-1;
+    while(i>=0&&g.hitRun<tiers[i])i--;
     if(i<0){el.hidden=true;return}
     if(el.hidden)el.hidden=false;
     const dpr=Math.min(3,Math.max(2,window.devicePixelRatio||1)),w=Math.round(el.clientWidth*dpr),h=Math.round(el.clientHeight*dpr);
     if(!w||!h)return;
     if(el.width!==w||el.height!==h){el.width=w;el.height=h}
-    paint(el.getContext('2d'),w,h,i,age,retro,BalloonPop.Art.reduced,salutes);
+    paint(el.getContext('2d',{willReadFrequently:true}),w,h,i,age,retro,BalloonPop.Art.reduced,salutes);
   }
   return {paint,show,styles,lifetime};
 })();

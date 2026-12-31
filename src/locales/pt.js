@@ -550,7 +550,7 @@ BalloonPop.locales.pt = {
     "finishWorld": ["Concluir o vale", "Concluir o litoral", "Concluir a cidade", "Concluir os picos"],
     "map": "Ver mapa",
     "improveLevel": "Melhorar fase ",
-    "title": "Balloon Pop · Neve serena · Beta 5",
+    "title": "Balloon Pop · Neve serena · Beta 6 · Performance Edition",
     "stock": "Reforços · estoque e recargas",
     "tracks": ["Valsa aérea", "Satie · Gymnopédie nº 1", "Bach · Prelúdio em dó", "Tárrega · Violão", "Jardim de verão · Orquestra", "Aleatório"],
     "ambience": "Som ambiente",

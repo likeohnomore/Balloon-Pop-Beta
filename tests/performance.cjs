@@ -115,30 +115,117 @@ test('Keep the decoded sheet for repeated transitions, without pinning a fourth 
   const ctx={drawImage:image=>copied.push(image.src)};
   const document={createElement:()=>({getContext:()=>ctx})};
   class Image {
-    constructor(){this.naturalWidth=1983;this.naturalHeight=793;images.push(this);}
+    constructor(){this.naturalWidth=397;this.naturalHeight=793;images.push(this);}
   }
   const api=new Function('BalloonPop','document','Image',src('backgrounds')+'\nreturn BalloonPop;')({},document,Image);
   let ready=0;
-  assert.equal(api.sceneryImage('A.png',()=>ready++),null);
-  api.prepareSheet('A.png');
+  assert.equal(api.sceneryImage('A-0.webp',()=>ready++),null);
+  api.prepareSheet('A-0.webp');
   assert.equal(copied.length,0);
   images[0].onload();
   assert.equal(ready,1);
-  api.prepareSheet('A.png');
-  const sheet=api.sceneryImage('A.png');
-  assert.equal(sheet.width,1983);
+  api.prepareSheet('A-0.webp');
+  const sheet=api.sceneryImage('A-0.webp');
+  assert.equal(sheet.width,397);
   assert.equal(sheet.height,793);
-  api.prepareSheet('A.png');
-  assert.equal(sheet,api.sceneryImage('A.png'));
+  api.prepareSheet('A-0.webp');
+  assert.equal(sheet,api.sceneryImage('A-0.webp'));
   assert.equal(copied.length,1);
-  for(const name of ['winter-1.webp','B.png','C.png']){
+  for(const name of ['winter-1.webp','B-0.webp','C-0.webp']){
     api.sceneryImage(name);
     images.at(-1).onload();
   }
   api.prepareSheet('winter-1.webp');
   assert.equal(copied.length,1);
-  assert.equal(api.sceneryImage('A.png'),null);
+  assert.equal(api.sceneryImage('A-0.webp'),null);
   images.at(-1).naturalWidth=0;
   images.at(-1).onerror();
-  assert.equal(api.sceneryImage('A.png'),false);
+  assert.equal(api.sceneryImage('A-0.webp'),false);
+});
+
+
+test('Pacing skips paint only, wakes for input, and keeps its deadlines at 60/90/120 Hz',()=>{
+  for(const hz of [60,90,120]){
+    const g=new Graphics();
+    feed(g,8,90);
+    assert.equal(g.level,2);
+    assert(g.paced);
+    let count=0;
+    for(let i=0;i<hz*4;i++)if(g.paintDue(i*1000/hz))count++;
+    assert.equal(count,120);
+    assert(g.paintDue(4000));
+    assert(!g.paintDue(4005));
+    g.pendingInput=true;
+    assert(g.paintDue(4010));
+    assert(!g.paintDue(4017));
+    assert(g.paintDue(4033));
+    assert(g.paintDue(4038,true));
+    assert(g.paintDue(8000));
+    assert(!g.paintDue(8005));
+    feed(g,800,16);
+    assert(!g.paced);
+    assert(g.paintDue(8010));
+  }
+});
+test('Manual light quality does not throttle a fast browser and recovers after overload',()=>{
+  const g=new Graphics();
+  g.prefer(true);
+  feed(g,150,16);
+  assert(!g.paced);
+  assert.equal(feed(g,4,50),2);
+  assert(g.paced);
+  feed(g,750,16);
+  assert(!g.paced);
+  assert.equal(g.level,2);
+  g.prefer(false);
+  assert.equal(g.level,0);
+});
+test('Splitting the six atlases preserves integer bounds, projection and a lossless VP8L stream',()=>{
+  const images=[];
+  class Image {
+    constructor(){images.push(this)}
+    set src(url){
+      const b=fs.readFileSync(path.resolve(__dirname,'..',url));
+      assert.equal(b.toString('ascii',12,16),'VP8L');
+      const n=b.readUInt32LE(21);
+      this.width=this.naturalWidth=1+(n&16383);
+      this.height=this.naturalHeight=1+((n>>>14)&16383);
+    }
+  }
+  const api=new Function('BalloonPop','Image',src('backgrounds')+'\nreturn BalloonPop;')({},Image);
+  for(const [w,h] of [[360,720],[1366,768],[320,620],[740,360]]){
+    const wide=w>=h;
+    for(let style=0;style<3;style++)for(let world=0;world<5;world++){
+      const name=api.sceneryFile(style,world,wide,false);
+      assert.equal(name,'ABC'[style]+(wide?'-wide':'')+'-'+world+'.webp');
+      api.sceneryImage(name);
+      images.at(-1).onload();
+      const a=Math.round(1983*world/5),len=Math.round(1983*(world+1)/5)-a;
+      const sw=wide?793:len-6,sh=wide?len-6:793;
+      const scale=Math.max(w/sw,h/sh),dw=w/scale,dh=h/scale;
+      const x=(wide?0:3)+(sw-dw)*(world===3?.85:.15),y=(wide?3:0)+(sh-dh)*.92;
+      let crop;
+      const art=api.backgrounds(style,w,h,world,{drawImage(img,...args){crop=args}});
+      assert.deepEqual(crop,[x,y,dw,dh,0,0,w,h]);
+      assert.equal(art.width,sw*scale);assert.equal(art.height,sh*scale);
+      assert.equal(art.left,((wide?0:3)-x)*scale);
+      assert.equal(art.top,((wide?3:0)-y)*scale);
+    }
+  }
+});
+test('Fetching dictionaries is bounded, deduplicated and retryable',async()=>{
+  const scripts=[];
+  const doc={createElement:()=>({}),head:{appendChild:s=>scripts.push(s)}};
+  const bp=new Function('BalloonPop','document',src('lang')+'\nreturn BalloonPop;')({},doc);
+  await assert.rejects(bp.language.load('../de'));
+  assert.equal(scripts.length,0);
+  const a=bp.language.load('ko'),b=bp.language.load('ko');
+  assert.equal(scripts.length,1);assert.equal(scripts[0].src,'src/locales/ko.js');
+  scripts[0].onerror();
+  await Promise.all([assert.rejects(a),assert.rejects(b)]);
+  const c=bp.language.load('ko');
+  new Function('BalloonPop',src('locales/ko'))(bp);
+  scripts[1].onload();
+  assert.equal((await c).lang,'ko');assert.equal((await bp.language.load('ko')).lang,'ko');
+  assert.equal(scripts.length,2);
 });
