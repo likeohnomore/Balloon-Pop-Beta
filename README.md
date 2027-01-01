@@ -9,6 +9,10 @@
   <a href="README.ru.md">По-русски</a>
 </h3>
 
+**Balloon Pop** is an arcade game that tests your aim and reflexes. Tap or click balloons as they rise. A streak can earn you up to five times the points per balloon.
+
+A vortex pulls balloons together, a snowflake slows them down and lightning sets off a chain reaction that defuses bombs. Let bombs marked with a skull float past. Hitting one costs you a life and breaks your streak.
+
 ## Beta 6 · Performance Edition
 
 Start in **Auto**. If the game stutters, try **Lightweight graphics** above the theme selector. The game remembers your choice. On a netbook, **Retro** is also worth trying. Under sustained load, the game can pace drawing at 30 frames per second. It still checks input immediately and keeps the original game clock.
@@ -27,8 +31,6 @@ On first launch, Balloon Pop checks your browser’s language settings. Use the 
 
 The translations cover all 25 level objectives, in-game tips, daily challenges, the Workshop, the shop and all 12 winter quests. [Preview the language menu](docs/languages-en.png).
 
-**How long can you leave a lightning balloon floating?** Tap it now and you might catch three balloons. Give it another second and you could light up the whole sky. In *Balloon Pop*, timing matters as much as aim.
-
 <p align="center">
   <a href="docs/menu-en.png"><img src="docs/menu-en.png" width="24%" alt="Sunny Valley level map and the four game modes"></a>
   <a href="docs/campaign-en.png"><img src="docs/campaign-en.png" width="24%" alt="A snowflake and a firework over the watermill in level 1.1"></a>
@@ -36,14 +38,19 @@ The translations cover all 25 level objectives, in-game tips, daily challenges, 
   <a href="docs/retro-en.png"><img src="docs/retro-en.png" width="24%" alt="The first wave of Endless in the amber Retro style"></a>
 </p>
 
-## Pick a pace
+## Four ways to play
 
-| Mode | What to try |
+| Mode | How to play |
 | :--- | :--- |
-| 🎈 **Campaign** | Travel from Sunny Valley to Night Festival across **25 levels in five worlds**. Chase a streak, hunt gold stars or keep a slowdown going. |
-| ♾️ **Endless** | Survive one more 30-second wave. Watch for a change in the wind and keep an eye on your lives. |
-| 🗓️ **Daily challenge** | Try today's rules, then come back tomorrow for a different challenge. Revisit an old favorite in the Archive. |
-| 🍃 **Zen** | Pick a landscape and a speed. Pop at your own pace, with no timer, score or bombs. |
+| 🎈 **Campaign** | **25 levels across five worlds**. Goals range from collecting gold stars to cracking icy shells. One star clears a level. Earn five stars on a level to unlock a bonus challenge. |
+| ♾️ **Endless** | Survive 30-second waves. Lose a life for every five regular balloons that escape. |
+| 🗓️ **Daily Challenge** | Get your best score in 45 seconds. Replay past challenges in the archive. |
+| 🍃 **Zen** | Pick a landscape and set the speed. No bombs, no score, no timer. |
+
+## Two visual styles
+
+- **Cartoon** — choose glass or neon balloons, customize the sound and add sparks or confetti to each pop.
+- **Retro** — an amber screen, pixel art and electronic beeps bring back the feel of a classic handheld, right down to the menus.
 
 Switch between **Cartoon** and **Retro** in the main menu. Collect badges to unlock balloon finishes and pop effects in the **Workshop**.
 
